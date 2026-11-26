@@ -413,7 +413,7 @@ The dual-video workspace must support these operations as first-class:
 - Annotate on active stage
 - Red/green mark on selected attribute for current stroke
 
-Sync state, annotations, and marks must be persistable inside a Project.
+Sync state, annotations, and marks must be persistable inside a Project. Guided alignment uses the existing sync operation. Linked looping, per-source framing and visual annotation geometry follow the [footage-first persistence and clocks contract](UI_REDESIGN_CONTRACT.md#footage-first-persistence-and-clocks).
 
 ## Project
 
@@ -481,7 +481,7 @@ The person chosen is the detected person whose box contains the point on that fr
 }
 ```
 
-`annotations[]`: a note on the active stage at its current position.
+`annotations[]`: a text note or visual annotation on the active source at its current position. The text-note shape is shown below. Visual annotations use the additive [geometry contract](UI_REDESIGN_CONTRACT.md#footage-first-persistence-and-clocks).
 
 ```json
 {

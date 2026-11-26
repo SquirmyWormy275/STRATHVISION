@@ -17,7 +17,7 @@ flowchart LR
 
 ## Code boundaries
 
-- [Workspace](../apps/strathvision/lib/workspace): native media_kit players, synchronization, marks and saved projects; video review works independently of analysis.
+- [Workspace](../apps/strathvision/lib/workspace): native media_kit players, synchronization, marks and saved projects; video review works independently of analysis. The [review presentation contract](UI_REDESIGN_CONTRACT.md) defines local split, loop and view state, and keeps source-coordinate drawings separate from coaching grades. Contextual observations consume the existing analysis evidence.
 - [Vision](../apps/strathvision/lib/vision): person/athlete selection and BlazePose through ONNX Runtime. Training paths reject unresolved identity/orientation. Implement position is derived from grip/forearm geometry; no research detector is promoted.
 - [Analysis engine](../packages/analysis_engine/lib/src): stage interfaces, segmentation, metrics, profile gates, comparison and bounded edits. [Packs](../apps/strathvision/assets/packs) supply event definitions and weights.
 - [Package exchange](../apps/strathvision/lib/profiles/package_exchange.dart): generated private storage names, transactional metadata/extras, event-bound marks and content-based local-video matching.

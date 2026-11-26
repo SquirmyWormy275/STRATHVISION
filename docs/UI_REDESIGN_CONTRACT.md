@@ -36,3 +36,25 @@ Presentation signatures use resolved path, size, modification/change metadata: o
 ## Unchanged boundaries
 
 No model promotion, invented labels, scoring changes, transcription, named-person recognition, fabricated overlays or cloud/account dependency. Device, signing and independent coaching-evidence gates remain open unless separately observed.
+
+## Footage-first review interactions
+
+The review workspace always stacks the reference above the subject, including in wide windows. The divider allocates stage space, and double-tapping either stage temporarily inspects that clip alone. Returning restores the split and the player's current playheads. Default framing fits the whole video, with letterboxing where needed.
+
+A translucent dock floats on the footage and houses play/pause, the existing speed choices, link state and tools. Swap, mirror and clip replacement are available through a compact menu. During steady playback, the dock, filenames, navigation and stage selection fade after a short delay. Tap the stage to reveal them. Pausing, seeking, aligning, drawing, keyboard focus and pinning keep controls available. Preserve keyboard and labelled accessibility paths to the essential actions. Fit controls to constrained windows and large text, with legible contrast over light and dark footage.
+
+Linked review uses one timeline with position cues for both sources. Align opens independent seeking: set the matching event on the reference and subject, then choose **Link here** to store the observed offset. Allow unlinking, fine adjustment and relinking. Expose frame stepping when paused. A manually set linked loop uses the common playable interval and can be adjusted and cleared. The existing native player and measured drift rules govern synchronization.
+
+Each stage supports explicit zoom and pan over the initially fitted frame, with **Reset view** and optional linking of subsequent zoom changes. Save per-source framing with the review. Presentation framing leaves the source file and metrics intact and conveys no claim of physical equivalence across viewpoints.
+
+The pencil opens line, arrow and angle tools for the selected stage, with undo. Annotations use the source clip and verified frame/time plus normalized video coordinates. A single contextual observation may appear over the workspace on request, anchored to a review moment and with existing evidence and uncertainty available on demand. Dismiss it without losing either clip, playheads, loop or framing. Show grading and attributes only in marking mode, with existing grade provenance.
+
+## Footage-first persistence and clocks
+
+Additive presentation state stores the divider fraction, control pinning, per-source view transforms and an optional linked loop. Identity transforms and default divider/pinning apply to older records. View transforms contain finite bounded scale and normalized pan, keyed to clip identity with its saved source signature. A loop records ordered start/end milliseconds in the reference clock and is bound to the ordered source pair and valid offset. Its legal interval is the intersection of the reference duration with the subject duration shifted by the offset. Seek both playheads when wrapping. Revalidate on source, order, duration or link changes. Inspection, open menus, evidence detail and in-progress gestures are transient. Continue to honor lease/revision ordering and failed save recovery.
+
+Visual geometry is additive local annotation data. Store an annotation ID, clip ID, original-source revision, canonical presentation time, frame information where available, shape kind, and two normalized vertices for lines/arrows or three for angles. Coordinates refer to the decoder-oriented source image before user mirroring, zooming and panning, with origin at its top left. Apply the same transform and clipping to video and geometry. Render geometry only on the applicable source and frame, using the decoder cadence where available. Preserve legacy text annotations and omit stale geometry when source identity cannot be verified. Drawings remain review annotations, separate from red/green marks and learning, and are reversible through review undo.
+
+## Footage-first acceptance
+
+Validate phone portrait, phone landscape and desktop with real clips, including bright/dark, portrait or mismatched sources, short windows and large text. Compare rendered video area against the previous workspace using the same clips and viewport. Exercise guided alignment, slow playback, frame stepping, seeking, unlink/relink and saved playheads. Verify synchronized loop wrapping, pause, seek, clear and invalid overlap handling. Draw and undo on either stage after zoom/pan, resize, mirror and reopening. Verify touch targets, contrast, keyboard and accessibility labels, pinning, and observation dismissal. Check playback and scrubbing against the existing 60 fps target on representative hardware. Record physical-device, assistive technology and performance evidence separately from emulator, widget or desktop tests.

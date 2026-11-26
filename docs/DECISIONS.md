@@ -71,6 +71,8 @@ See docs/CARNE_ASADA.md for full specification.
 - Attribute chips come from the active pack. Before Phase 6, a neutral placeholder pack supplies the list. No domain words appear in app code.
 - Undo is one tap and covers marks, annotations, sync changes, and clip loads within the open session.
 
+The [footage-first review contract](UI_REDESIGN_CONTRACT.md#footage-first-review-interactions) governs workspace layout, reveal behavior, guided alignment, loops, framing, drawings and contextual review. Persist the observed alignment through the existing sync relationship. Review drawings are annotations and do not feed reinforcement. Narrated recording is outside this change.
+
 ## Phase 3 Analysis Runtime Decisions
 
 - The analysis runtime is a pure-Dart package, `packages/analysis_engine`, shared by the phone and the workbench. It holds the INTERFACES.md contracts and validators, the pipeline stage interfaces (pose estimator, implement tracker, phase detector), generic metric extraction, the 64-wide feature vector, and specialist heads.
