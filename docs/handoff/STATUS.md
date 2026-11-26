@@ -3,13 +3,13 @@
 <!-- Machine-updated by scripts/handoff.sh. The fields between the markers are parsed; edit them by hand only if the script can't. -->
 <!-- STATE:BEGIN -->
 owner: codex
-heartbeat: 2026-11-26T00:14:48Z
+heartbeat: 2026-11-26T14:51:53Z
 branch: implementation
 phase: iPhone analysis repair
 task: Restore native analysis in signed TestFlight app
 next: Read docs/reviews/ONFORM_REVIEW.md before any review-tool expansion; amend contracts before implementing proposed schemas/features and preserve existing device gates. Existing pending work remains: repaired signed iPhone build/device retest and reconnect Seagate to resume tools/datasets/archive_gurr_release.py for original-footage-2026-11-24 with remote hash verification.
-owned_paths: 
-active_processes: none
+owned_paths: docs review workspace tests
+active_processes: mirror copy completed 468 files 75,229,767,376 bytes; verification session 34414 reads Seagate and local mirror; Gurr release uploader session 79593 still reads Seagate
 <!-- STATE:END -->
 
 ## Current acceptance
@@ -92,6 +92,7 @@ The table below preserves milestone evidence from its original dates. “Done”
 ## Log
 
 <!-- newest first; scripts/handoff.sh prepends entries below this line -->
+- 2026-11-26T14:51:53Z **codex** — Claimed: Implement the authorized footage-first review workspace; prior archival process evidence retained in status; existing iPhone and release gates stay pending
 - 2026-11-26T00:14:48Z **codex** — Claimed: Preserve all Seagate training footage to verified local mirror, then continue authorized public GitHub archive after drive removal
 - 2026-11-26T00:14:24Z **codex** — Released: Completed sourced OnForm product review and STRATHVISION code comparison; 23 primary sources, live coach prices, platform and AI limits, prioritized proposals, valid local links. Documentation only; no app behavior or contract changes. → next: Read docs/reviews/ONFORM_REVIEW.md before any review-tool expansion; amend contracts before implementing proposed schemas/features and preserve existing device gates. Existing pending work remains: repaired signed iPhone build/device retest and reconnect Seagate to resume tools/datasets/archive_gurr_release.py for original-footage-2026-11-24 with remote hash verification.
 - 2026-11-26T00:13:58Z **codex** — OnForm review drafted from 23 primary sources: ranked workflows, pricing, platform limits, model evidence and source-linked STRATHVISION gap matrix → next: Verify source qualifications and local links in docs/reviews/ONFORM_REVIEW.md, then release review scope. Preserve existing pending iPhone acceptance and original-footage upload work recorded above.
