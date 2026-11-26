@@ -3,13 +3,13 @@
 <!-- Machine-updated by scripts/handoff.sh. The fields between the markers are parsed; edit them by hand only if the script can't. -->
 <!-- STATE:BEGIN -->
 owner: codex
-heartbeat: 2026-11-26T00:05:53Z
+heartbeat: 2026-11-26T00:13:58Z
 branch: implementation
 phase: iPhone analysis repair
 task: Restore native analysis in signed TestFlight app
-next: Reconnect Seagate, run tools/datasets/archive_gurr_release.py against the mounted original Gurr Academy folder and public draft release original-footage-2026-11-24; verify every asset, commit generated manifest, publish release, then delete unused private repo when account grants delete_repo scope.
+next: Verify source qualifications and local links in docs/reviews/ONFORM_REVIEW.md, then release review scope. Preserve existing pending iPhone acceptance and original-footage upload work recorded above.
 owned_paths: docs/reviews/ONFORM_REVIEW.md README.md
-active_processes: none; first seven original-footage audit completed; Seagate disconnected before GitHub media upload; public release draft prepared
+active_processes: rsync session 71286: independent copy of 75.2 GB Training Videos from Seagate to ignored research-data/source-archive-20261125/training-videos; public GitHub release upload pending
 <!-- STATE:END -->
 
 ## Current acceptance
@@ -92,6 +92,7 @@ The table below preserves milestone evidence from its original dates. “Done”
 ## Log
 
 <!-- newest first; scripts/handoff.sh prepends entries below this line -->
+- 2026-11-26T00:13:58Z **codex** — OnForm review drafted from 23 primary sources: ranked workflows, pricing, platform limits, model evidence and source-linked STRATHVISION gap matrix → next: Verify source qualifications and local links in docs/reviews/ONFORM_REVIEW.md, then release review scope. Preserve existing pending iPhone acceptance and original-footage upload work recorded above.
 - 2026-11-26T00:05:53Z **codex** — Claimed: User-requested OnForm review; stale handoff resumed for documentation only; preserve pending iPhone and footage-release work
 - 2026-11-25T21:03:52Z **codex** — Prepared resumable public GitHub release uploader with source and remote SHA-256 verification; missing Seagate exits clearly → next: Reconnect Seagate, run tools/datasets/archive_gurr_release.py against the mounted original Gurr Academy folder and public draft release original-footage-2026-11-24; verify every asset, commit generated manifest, publish release, then delete unused private repo when account grants delete_repo scope.
 - 2026-11-25T21:02:04Z **codex** — Published seven-source native audit manifest and raw report; public footage release draft exists but contains no video because Seagate was disconnected → next: When Seagate volume is reconnected, enumerate and SHA-256 all Gurr Academy originals, upload them as assets to public STRATHVISION release original-footage-2026-11-24, verify remote size and digest for every file, publish release, and update docs/experiments/evaluation/user-footage-audit-20261124/README.md. Do not claim iPhone or coaching accuracy from desktop success.

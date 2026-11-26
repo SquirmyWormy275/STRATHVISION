@@ -14,6 +14,8 @@ The engineering contribution is a complete path from video review to a versioned
 4. [Inventory local footage](docs/DATASETS.md), deduplicate originals and review session provenance before choosing a model.
 5. [Inspect results and failures](docs/RESEARCH_STATUS.md), [validation](docs/VALIDATION.md), and the [prioritized roadmap](docs/ROADMAP.md).
 
+For product context, read the [OnForm feature review and implementation comparison](docs/reviews/ONFORM_REVIEW.md): documented coaching workflows, current gaps, and proposed acceptance checks, with sources and explicit evidence limits.
+
 ## What works, and what remains experimental
 
 | Area | Current scope | Evidence and limits |
