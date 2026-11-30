@@ -2,14 +2,14 @@
 
 <!-- Machine-updated by scripts/handoff.sh. The fields between the markers are parsed; edit them by hand only if the script can't. -->
 <!-- STATE:BEGIN -->
-owner: codex
+owner: none
 heartbeat: 2026-11-30T19:24:26Z
 branch: implementation
 phase: Footage-first review
 task: Local implementation and validation complete
-next: Collect physical-device and assistive-technology acceptance and measure playback and scrub frame timing on target hardware per docs/VALIDATION.md. Keep signed iPhone analysis retest and SHA-256 verification of the original-footage archive as separate open work.
-owned_paths: docs review workspace tests
-active_processes: mirror copy completed 468 files 75,229,767,376 bytes; verification session 34414 reads Seagate and local mirror; Gurr release uploader session 79593 still reads Seagate
+next: Use docs/VALIDATION.md to collect physical-device, assistive-technology and target-device performance evidence. The signed iPhone analysis retest and original-footage archive verification remain open under Blockers.
+owned_paths: 
+active_processes: none
 <!-- STATE:END -->
 
 ## Current acceptance
@@ -94,6 +94,7 @@ The table below preserves milestone evidence from its original dates. “Done”
 ## Log
 
 <!-- newest first; scripts/handoff.sh prepends entries below this line -->
+- 2026-11-30T19:24:26Z **codex** — Released: Footage-first review implementation, contracts, guides and local validation complete → next: Use docs/VALIDATION.md to collect physical-device, assistive-technology and target-device performance evidence. The signed iPhone analysis retest and original-footage archive verification remain open under Blockers.
 - 2026-11-30T19:24:26Z **codex** — Record final original-footage review validation and Linux release smoke → next: Collect physical-device and assistive-technology acceptance and measure playback and scrub frame timing on target hardware per docs/VALIDATION.md. Keep signed iPhone analysis retest and SHA-256 verification of the original-footage archive as separate open work.
 - 2026-11-30T19:23:03Z **codex** — Implement the footage-first workspace and update its contracts, guides and native tests → next: Finish the native original-footage gesture check for framing, drawing and SQLite reopening. Record physical-device, accessibility and sustained 60 fps gates separately. Keep the signed iPhone analysis retest and original-footage archive verification open.
 - 2026-11-26T14:51:53Z **codex** — Updated binding contracts for the nine authorized review changes → next: Implement the fixed stack, floating dock, watch mode, linked timeline and alignment together, then loops and framing, followed by visual annotations and contextual analysis. Validate real decoder workflows and record open physical iPhone and original-footage archive work separately.
