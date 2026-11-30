@@ -39,14 +39,16 @@ def asset_name(relative: Path) -> str:
 
 
 def remote_assets(release_id: int) -> dict[str, dict]:
-    rows = json.loads(
+    pages = json.loads(
         command(
             "gh",
             "api",
+            "--paginate",
+            "--slurp",
             f"repos/{REPO}/releases/{release_id}/assets?per_page=100",
         )
     )
-    return {row["name"]: row for row in rows}
+    return {row["name"]: row for page in pages for row in page}
 
 
 def verify_remote(local: dict, remote: dict) -> None:
