@@ -5,6 +5,30 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../data/database.dart';
+import 'review_geometry.dart';
+
+/// Explicitly preserves separate playheads when both stages use one clip.
+class SavedPlayhead {
+  const SavedPlayhead(this.clipId, this.signature, this.timeMs);
+  final String clipId, signature;
+  final int timeMs;
+
+  Map<String, Object?> toJson() => {
+    'clip_id': clipId,
+    'source_signature': signature,
+    'time_ms': timeMs,
+  };
+
+  static SavedPlayhead? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['clip_id'],
+        signature = json['source_signature'],
+        time = json['time_ms'];
+    return id is String && signature is String && time is int && time >= 0
+        ? SavedPlayhead(id, signature, time)
+        : null;
+  }
+}
 
 /// Local presentation state: never exported as feedback or coaching evidence.
 class ReviewPresentation {
@@ -17,14 +41,33 @@ class ReviewPresentation {
     this.profileChosen = false,
     this.positions = const {},
     this.signatures = const {},
+    this.playheads = const {},
     this.viewedAt,
+    this.splitFraction = 0.5,
+    this.controlsPinned = false,
+    this.views = const {},
+    this.loop,
   });
   final String? eventKey, schema, attribute, profileKey;
   final String activeStage;
   final bool profileChosen;
   final Map<String, int> positions;
   final Map<String, String> signatures;
+  final Map<String, SavedPlayhead> playheads;
   final DateTime? viewedAt;
+  final double splitFraction;
+  final bool controlsPinned;
+  final Map<String, SourceView> views;
+  final ReviewLoop? loop;
+
+  SavedPlayhead? playheadFor(String stage, String clipId) {
+    final playhead = playheads[stage];
+    if (playhead != null && playhead.clipId == clipId) return playhead;
+    final signature = signatures[clipId], time = positions[clipId];
+    return signature == null || time == null
+        ? null
+        : SavedPlayhead(clipId, signature, time);
+  }
 
   Map<String, Object?> toJson() => {
     'format': 'review-presentation/1',
@@ -36,7 +79,15 @@ class ReviewPresentation {
     'profile_chosen': profileChosen,
     'positions_ms': Map.of(positions),
     'source_signatures': Map.of(signatures),
+    if (playheads.isNotEmpty)
+      'stage_playheads': {
+        for (final e in playheads.entries) e.key: e.value.toJson(),
+      },
     'viewed_at': viewedAt?.toUtc().toIso8601String(),
+    'split_fraction': splitFraction,
+    'controls_pinned': controlsPinned,
+    'source_views': {for (final e in views.entries) e.key: e.value.toJson()},
+    if (loop != null) 'linked_loop': loop!.toJson(),
   };
 
   factory ReviewPresentation.fromJson(Map<String, Object?> j) {
@@ -48,7 +99,25 @@ class ReviewPresentation {
         !['a', 'b'].contains(j['active_stage'])) {
       throw const FormatException('Invalid saved review position.');
     }
+    final split = j['split_fraction'];
+    final views = j['source_views'];
+    final playheads = j['stage_playheads'];
     return ReviewPresentation(
+      splitFraction: split is num && split.isFinite
+          ? split.toDouble().clamp(0.2, 0.8)
+          : 0.5,
+      controlsPinned: j['controls_pinned'] == true,
+      views: Map.unmodifiable({
+        if (views is Map)
+          for (final MapEntry(:key, :value) in views.entries)
+            if (key is String) key: ?SourceView.fromJson(value),
+      }),
+      playheads: Map.unmodifiable({
+        if (playheads is Map)
+          for (final stage in ['a', 'b'])
+            stage: ?SavedPlayhead.fromJson(playheads[stage]),
+      }),
+      loop: ReviewLoop.fromJson(j['linked_loop']),
       eventKey: j['event'] as String?,
       schema: j['schema'] as String?,
       activeStage: j['active_stage'] as String,

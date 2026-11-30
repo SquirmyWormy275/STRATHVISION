@@ -26,9 +26,9 @@ Barlow Semi Condensed: short headings and wordmark. Source Sans 3: controls, bod
 
 The home is a horizontal lazy filmstrip over existing Projects. Most recently visited is prominent; earlier reviews stay on the same strip. Add clip opens the picker directly; cancellation stores no project. Profiles, package exchange and workbench remain one level down. No account, Favorites/Tags subsystem, social feed, dashboard sidebar or redundant Open latest button.
 
-One loaded video gets the canvas. Compare adds another; Single view hides a stage without deleting feedback or footage. Source frames use contain in review, not aesthetic cropping. Axis follows available space/aspect ratios; player lifetime is route-scoped. Undo stays visible. Short windows and enlarged text scroll rather than overflow.
+A review starts with one fitted video. Add comparison clip stacks the subject under the reference across viewport sizes. The divider allocates height and inspection temporarily fills the canvas with one stage. Player lifetime is route-scoped. A translucent dock uses free side space when the fitted image allows it and otherwise floats along the bottom. The dock and stage chrome fade when watching. Review tools provides Undo, and short windows or enlarged text keep overflow controls scrollable.
 
-Analysis is optional, as a wide inspector or dismissible narrow detail surface. Long inference never holds the transport-operation lock. Profiles restore exact versions, including explicit measurements-only. Coverage warnings remain visible.
+An optional timed observation appears alongside the footage, with evidence and measurement details on demand. Inference runs independently of transport. Profiles restore exact versions, including the explicit measurements-only choice. Detailed analysis includes coverage warnings.
 
 ## Truthful visual language
 

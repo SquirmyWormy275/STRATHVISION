@@ -76,7 +76,6 @@ class _WorkspaceRouteState extends State<WorkspaceRoute>
   ReviewPresentation _saved = const ReviewPresentation();
   PackInfo? _event;
   final _viewedAt = DateTime.now();
-  final _loadedSignatures = <String, String>{};
   Timer? _timer, _debounce;
   Future<void>? _saving;
   bool _saveAgain = false;
@@ -133,6 +132,8 @@ class _WorkspaceRouteState extends State<WorkspaceRoute>
       attributes: _event?.topAttributes ?? const [],
       packId: _event?.packId,
       eventId: _event?.eventId,
+      presentation: _saved,
+      sourceSignature: widget.sourceSignature,
     );
     _athletes = AthleteChoices(
       targetFor: (id) {
@@ -152,8 +153,7 @@ class _WorkspaceRouteState extends State<WorkspaceRoute>
         final clip = c.clipOn(stage), player = c.player(stage);
         if (clip == null || player.hasMedia) continue;
         try {
-          await player.open(clip.path);
-          await player.setRate(c.rate);
+          await c.retryUnavailable(stage);
         } catch (_) {
           /* retain recovery state */
         }
@@ -164,18 +164,13 @@ class _WorkspaceRouteState extends State<WorkspaceRoute>
     for (final stage in Stage.values) {
       final clip = c.clipOn(stage);
       if (clip == null || !c.player(stage).hasMedia) continue;
-      String? signature;
-      try {
-        signature = await widget.sourceSignature(clip.path);
-      } catch (_) {
-        /* unknown source */
-      }
+      final signature = c.loadedSignature(stage);
       if (signature == null) continue;
-      _loadedSignatures[clip.clipId] = signature;
-      if (signature == _saved.signatures[clip.clipId] &&
-          _saved.positions.containsKey(clip.clipId)) {
-        positions[stage] = _saved.positions[clip.clipId]!;
-      } else if (_saved.positions.containsKey(clip.clipId)) {
+      final saved = _saved.playheadFor(stage.name, clip.clipId);
+      if (saved == null) continue;
+      if (signature == saved.signature) {
+        positions[stage] = saved.timeMs;
+      } else {
         _notice = 'A source changed. Its previous position was not restored. Check the footage and sync.';
       }
     }
@@ -290,30 +285,44 @@ class _WorkspaceRouteState extends State<WorkspaceRoute>
   Future<void> _save() async {
     final c = _controller;
     if (c == null || c.project.clips.isEmpty || _blocked) return;
-    if (!await c.settleFrames()) throw StateError('Frame is still seeking.');
+    for (final stage in Stage.values) {
+      if (c.player(stage).hasMedia && !await c.settleFrame(stage)) {
+        throw StateError('Frame is still seeking.');
+      }
+    }
     _lease ??= await _store.claim(widget.project.projectId);
     final positions = Map<String, int>.of(_saved.positions),
         signatures = Map<String, String>.of(_saved.signatures);
-    for (final stage in Stage.values) {
-      final clip = c.clipOn(stage);
-      if (clip == null || !c.player(stage).hasMedia) continue;
-      final signature = await widget.sourceSignature(clip.path);
-      if (signature == null) continue;
-      final loaded = _loadedSignatures.putIfAbsent(
-        clip.clipId,
-        () => signature,
-      );
-      if (signature != loaded) {
+    final snapshots = [
+      for (final stage in Stage.values)
+        if (c.player(stage).hasMedia)
+          if (c.clipOn(stage) case final clip?)
+            (stage, clip, c.loadedSignature(stage), c.displayedPosition(stage)),
+    ];
+    final playheads = <String, SavedPlayhead>{};
+    for (final (stage, clip, loaded, position) in snapshots) {
+      String? verified;
+      try {
+        verified = await widget.sourceSignature(clip.path);
+      } catch (_) {
+        /* A saved frame needs a verifiable source. */
+      }
+      // Ignore work superseded by a newer stage assignment while reading the file.
+      if (c.clipOn(stage)?.clipId != clip.clipId ||
+          c.loadedSignature(stage) != loaded) {
+        _saveAgain = true;
+        continue;
+      }
+      if (verified == null || verified != loaded) {
+        c.invalidateLoadedSignature(stage);
         positions.remove(clip.clipId);
         signatures.remove(clip.clipId);
         continue;
       }
-      signatures[clip.clipId] = signature;
-      positions[clip.clipId] = c
-          .displayedPosition(stage)
-          .inMilliseconds
-          .clamp(0, 1 << 53)
-          .toInt();
+      final time = position.inMilliseconds.clamp(0, 1 << 53);
+      signatures[clip.clipId] = verified;
+      positions[clip.clipId] = time;
+      playheads[stage.name] = SavedPlayhead(clip.clipId, verified, time);
     }
     final next = ReviewPresentation(
       eventKey: _event?.key ?? _saved.eventKey,
@@ -327,7 +336,12 @@ class _WorkspaceRouteState extends State<WorkspaceRoute>
           _analysis?.profileSelectionEstablished ?? _saved.profileChosen,
       positions: positions,
       signatures: signatures,
+      playheads: playheads,
       viewedAt: _viewedAt,
+      splitFraction: c.splitFraction,
+      controlsPinned: c.controlsPinned,
+      views: c.savedViews,
+      loop: c.savedLoop,
     );
     if (!await _store.save(_lease!, next)) {
       _blocked = true;
@@ -380,6 +394,7 @@ class _WorkspaceRouteState extends State<WorkspaceRoute>
       schema: chosen.analysisPack.metricSchemaVersion,
       positions: _saved.positions,
       signatures: _saved.signatures,
+      playheads: _saved.playheads,
       activeStage: _saved.activeStage,
     );
     _controller!.configureContext(

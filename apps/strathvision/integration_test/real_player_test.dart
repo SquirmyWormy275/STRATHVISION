@@ -15,9 +15,11 @@ import 'package:media_kit/media_kit.dart';
 import 'package:analysis_engine/analysis_engine.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:strathvision/analysis/analysis_controller.dart';
+import 'package:strathvision/media/thumbnail_service.dart';
 import 'package:strathvision/packs/placeholder_pack.dart';
 import 'package:strathvision/profiles/clip_probe.dart';
 import 'package:strathvision/workspace/project.dart';
+import 'package:strathvision/workspace/review_geometry.dart';
 import 'package:strathvision/workspace/stage_player.dart';
 import 'package:strathvision/workspace/workspace_controller.dart';
 
@@ -63,6 +65,93 @@ void main() {
     }
     return dir;
   }
+
+  testWidgets('real decoder: linked loop wraps twice at slow speed', (
+    tester,
+  ) async {
+    final dir = await resolveClipDir(tester);
+    final a = MediaKitStagePlayer(), b = MediaKitStagePlayer();
+    final controller = WorkspaceController(
+      project: const Project(projectId: 'loop', name: 'Loop'),
+      store: _Store(),
+      playerA: a,
+      playerB: b,
+      sourceSignature: presentationSignature,
+    );
+    addTearDown(() async {
+      controller.dispose();
+      await a.dispose();
+      await b.dispose();
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Column(
+          children: [
+            Expanded(child: a.view(mirror: false)),
+            Expanded(child: b.view(mirror: false)),
+          ],
+        ),
+      ),
+    );
+    const start = Duration(milliseconds: 1200);
+    const end = Duration(milliseconds: 1750);
+    await controller.loadClip(Stage.a, '$dir/clip30.mp4');
+    await controller.loadClip(Stage.b, '$dir/clip25.mp4');
+    await controller.scrub(Stage.a, start);
+    await controller.scrub(Stage.b, const Duration(milliseconds: 2000));
+    await controller.setSyncPoint();
+    final offset = controller.sync!.offsetMs;
+    expect(offset, closeTo(800, 40));
+    await controller.setLoop(start, end);
+    expect(controller.activeLoop?.start, start);
+    await controller.setRate(.5);
+    await controller.play();
+
+    var wraps = 0;
+    var previous = a.decoderPosition;
+    final settledDrift = <int>[];
+    await tester.runAsync(() async {
+      final until = DateTime.now().add(const Duration(seconds: 4));
+      while (DateTime.now().isBefore(until)) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+        final current = a.decoderPosition;
+        if (previous - current > const Duration(milliseconds: 300)) {
+          wraps++;
+        }
+        if (a.playing && b.playing &&
+            current > start + const Duration(milliseconds: 150) &&
+            current < end - const Duration(milliseconds: 50)) {
+          settledDrift.add(((b.decoderPosition - current).inMilliseconds - offset).abs());
+        }
+        previous = current;
+      }
+    });
+    await controller.pause();
+    expect(wraps, greaterThanOrEqualTo(2));
+    expect(settledDrift, isNotEmpty);
+    settledDrift.sort();
+    expect(settledDrift[settledDrift.length ~/ 2], lessThan(120));
+    expect(a.playing || b.playing, isFalse);
+
+    await controller.clearLoop();
+    expect(controller.activeLoop, isNull);
+    await controller.scrub(Stage.b, const Duration(milliseconds: 2400));
+    expect(await controller.settleFrames(), isTrue);
+    final frame = controller.displayedPosition(Stage.b);
+    await controller.draw(
+      Stage.b,
+      DrawingKind.line,
+      const [VideoPoint(.2, .3), VideoPoint(.7, .6)],
+      clipId: controller.clipOn(Stage.b)!.clipId,
+      time: frame,
+    );
+    expect(controller.drawingsFor(Stage.b), hasLength(1));
+    await controller.toggleMirrorB();
+    expect(controller.drawingsFor(Stage.b).single.points.first.x, .2);
+    await controller.undoDrawing(Stage.b);
+    expect(controller.drawingsFor(Stage.b), isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('real decoder: sync, locked scrub, frame step, 0.25x, mirror',
       (tester) async {

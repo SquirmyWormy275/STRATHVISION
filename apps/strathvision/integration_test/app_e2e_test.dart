@@ -179,26 +179,50 @@ void main() {
     clipQueue.addAll(['$clipDir/clip30.mp4', '$clipDir/clip25.mp4']);
     await tap('open-workspace', after: 3000);
     await tap('load-B', after: 3000);
-    expect(find.text('Not linked'), findsOneWidget);
+    expect(find.byTooltip('Not linked · Align'), findsOneWidget);
     await snap('workspace_two_clips');
+    await tap('review-tools');
+    await tap('align');
+    await tap('align-next');
     await tap('set-sync', after: 800);
-    expect(find.textContaining('Linked ·'), findsOneWidget);
-    await tester.tap(find.text('.25×'));
+    expect(find.byKey(const Key('timeline-linked')), findsOneWidget);
+    await tap('rate');
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<double>, '0.25×'),
+    );
     await idle(tester, 300);
-    await tap('play', after: 2000);
-    // Playback really moves in the app (0.25× for 2 s ≈ 0.5 s of clip).
+    await tap('review-tools');
+    await tap('pin-controls');
+    await tap('play', after: 1500);
+    // Playback really moves in the app (0.25× for 1.5 s advances both clips).
     expect(
-      find.text('0:00.00'),
+      find.textContaining(' 0:00.00'),
       findsNothing,
       reason: 'both timelines should have advanced',
     );
     await snap('locked_playing_quarter_speed');
+    await wait(
+      tester,
+      find
+          .byWidgetPredicate(
+            (w) =>
+                w is IconButton &&
+                w.key == const Key('play') &&
+                w.onPressed != null &&
+                w.tooltip == 'Pause (Space)',
+          )
+          .hitTestable(),
+    );
     await tap('play', after: 500); // pause
     await tap('step-forward', after: 600);
+    await tap('review-tools');
     await tap('mirror', after: 600);
+    await tap('review-tools');
+    await tap('mark-mode');
     await tap('attr-Slope', after: 200);
     await tap('mark-green', after: 600);
     await snap('mirrored_marked');
+    await tap('review-tools');
     await tap('undo', after: 400);
     await tap('mark-green', after: 400);
 
@@ -207,6 +231,7 @@ void main() {
     clipQueue.add('$clipDir/cleave.webm');
     await tap('open-workspace', after: 2000);
     await tap('analyze', after: 500);
+    await tap('analysis-evidence');
     await wait(tester, find.byKey(const Key('analysis-metrics')), seconds: 120);
     await tester.dragUntilVisible(
       find.text('Entry slope'),
@@ -226,7 +251,7 @@ void main() {
     final firstReview = reviews!.firstWhere((r) => r.name == 'clip30');
     await tester.tap(find.byKey(Key('project-${firstReview.projectId}')));
     await idle(tester, 2500);
-    expect(find.textContaining('Linked ·'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-linked')), findsOneWidget);
     await snap('reopened_review');
     await back();
 
@@ -268,6 +293,7 @@ void main() {
     clipQueue.add('$clipDir/cleave.webm');
     await tap('open-workspace', after: 2000);
     await tap('analyze', after: 500);
+    await tap('analysis-evidence');
     await wait(tester, find.byKey(const Key('comparison')), seconds: 120);
     expect(find.text('style match with Laptop Coach · v1'), findsOneWidget);
     await snap('comparison');
@@ -276,9 +302,12 @@ void main() {
           w.key is ValueKey<String> &&
           (w.key! as ValueKey<String>).value.startsWith('delta-'),
     );
+    await wait(tester, firstDelta);
+    await tester.ensureVisible(firstDelta.first);
     await tester.tap(firstDelta.first);
     await idle(tester, 600);
     await snap('delta_expanded');
+    await tap('analysis-close');
     await back();
 
     await tap('library-tools');

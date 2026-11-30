@@ -21,6 +21,11 @@ class _Store implements ProjectStore {
   }
 }
 
+class _PortraitStagePlayer extends FakeStagePlayer {
+  @override
+  double get videoAspectRatio => 9 / 16;
+}
+
 /// Actual Flutter screenshots with deterministic player doubles, not native footage.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -112,8 +117,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('stage-A')), findsOneWidget);
       expect(find.byKey(const Key('stage-B')), findsNothing);
-      expect(find.text('Good'), findsOneWidget);
-      expect(find.text('Needs work'), findsOneWidget);
+      expect(find.text('Good'), findsNothing);
+      expect(find.text('Needs work'), findsNothing);
       expect(tester.takeException(), isNull);
       if (const bool.fromEnvironment('CAPTURE_UI')) {
         await expectLater(
@@ -125,9 +130,17 @@ void main() {
       await tester.tap(find.byKey(const Key('load-B')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('stage-B')), findsOneWidget);
+      void checkStack() {
+        final a = tester.getRect(find.byKey(const Key('stage-A')));
+        final b = tester.getRect(find.byKey(const Key('stage-B')));
+        expect(a.bottom, lessThan(b.top));
+      }
+
+      checkStack();
       final opens = [...a.log.where((s) => s.startsWith('open '))];
       tester.view.physicalSize = Size(spec.size.height, spec.size.width);
       await tester.pumpAndSettle();
+      checkStack();
       expect(a.log.where((s) => s.startsWith('open ')), opens);
       expect(a.position.inMilliseconds, 5860);
       expect(tester.takeException(), isNull);
@@ -139,13 +152,12 @@ void main() {
           matchesGoldenFile('goldens/candidates/${spec.name}-comparison.png'),
         );
       }
+      await pickReviewTool(tester, 'mark-mode');
       await tester.ensureVisible(find.byKey(const Key('mark-green')));
       await tester.tap(find.byKey(const Key('mark-green')));
       await tester.pumpAndSettle();
       expect(store.project!.marks.single.label, MarkLabel.green);
-      await tester.ensureVisible(find.byKey(const Key('undo')));
-      await tester.tap(find.byKey(const Key('undo')));
-      await tester.pumpAndSettle();
+      await pickReviewTool(tester, 'undo');
       expect(store.project!.marks, isEmpty);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(Duration.zero);
@@ -154,6 +166,47 @@ void main() {
       await b.dispose();
     });
   }
+  testWidgets('short wide review fits the dock beside a portrait subject', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(680, 340);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final a = FakeStagePlayer(), b = _PortraitStagePlayer();
+    final c = WorkspaceController(
+      project: const Project(projectId: 'review', name: 'Movement review'),
+      store: _Store(),
+      playerA: a,
+      playerB: b,
+    );
+    await c.loadClip(Stage.a, '/fixture/reference.mp4');
+    await c.loadClip(Stage.b, '/fixture/subject.mp4');
+    await tester.pumpWidget(MaterialApp(home: WorkspaceScreen(controller: c)));
+    await tester.pumpAndSettle();
+
+    final subjectImage = tester.getRect(
+      find.descendant(
+        of: find.byKey(const Key('stage-B')),
+        matching: find.byKey(const Key('fake-video')),
+      ),
+    );
+    final dock = tester.getRect(find.byKey(const Key('review-dock')));
+    expect(dock.left, greaterThan(subjectImage.right));
+    expect(
+      tester.getSize(find.byKey(const Key('play'))).shortestSide,
+      greaterThanOrEqualTo(48),
+    );
+    await tester.tap(find.byKey(const Key('step-forward')));
+    await tester.pumpAndSettle();
+    expect(b.position, FakeStagePlayer.frame);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(Duration.zero);
+    c.dispose();
+    await a.dispose();
+    await b.dispose();
+  });
+
   testWidgets('analysis never locks playback controls', (tester) async {
     final a = FakeStagePlayer(), b = FakeStagePlayer();
     final c = WorkspaceController(
@@ -218,8 +271,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('annotate')));
-    await tester.pumpAndSettle();
+    await pickReviewTool(tester, 'annotate');
     await tester.enterText(
       find.byKey(const Key('annotation-text')),
       'good rhythm',
@@ -238,4 +290,15 @@ void main() {
     await a.dispose();
     await b.dispose();
   });
+}
+
+Future<void> pickReviewTool(WidgetTester tester, String key) async {
+  final tools = find.byKey(const Key('review-tools'));
+  await tester.ensureVisible(tools);
+  await tester.tap(tools);
+  await tester.pumpAndSettle();
+  final action = find.byKey(Key(key));
+  await tester.ensureVisible(action);
+  await tester.tap(action);
+  await tester.pumpAndSettle();
 }

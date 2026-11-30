@@ -29,19 +29,20 @@ The font provisioner verifies pinned upstream Git blob identities and retains bo
 
 ## Your first review
 
-**Add clip** opens the native picker immediately. Canceling leaves no empty project. One successful clip gets the canvas; **Compare** adds a second. Review keeps original frames contained rather than cropping the athlete to fit the layout.
+1. Choose **Add clip** to open the native picker. Use **Add comparison clip** to put the subject below the reference. Drag the divider to change their relative heights, or double-tap a video to inspect it alone. Use **Return to both clips** to restore the split.
+2. Choose **Align**. Find the event in the reference and choose **Set reference**. Find the matching event in the subject and choose **Link here**. The shared timeline shows both playheads. Use the link control to seek the sources independently or relink them. **Review tools → Fine-tune offset** adjusts an existing offset in 10 ms increments.
+3. Pick a playback speed from the dock. Frame-step buttons appear when paused. During playback, tap the footage to reveal fading controls, or use **Review tools → Pin controls** to keep them visible.
+4. Open **Review tools → Edit loop** while linked. Drag the start and end handles to repeat that interval in both clips. Use **Clear** to remove the loop. **Zoom and pan** adjusts framing on the selected video and **Reset view** restores its fitted frame.
+5. Open **Review tools → Draw** for line, arrow and angle marks on the current source frame. **Grade a moment** opens the event's attributes and the human **Good** and **Needs work** judgments. **Note at this moment** saves a text note. Undo is available in Review tools.
+6. Choose **Analyze** for a timed observation on the selected clip. **Timing evidence** shows the phase frames and confidence. **Evidence and settings** opens measurements, comparisons and the profile selector. Close analysis to return to your review.
 
-Scrub the clips to a common visible moment and choose **Sync here**. Linked playback maintains their offset. Speed, frame stepping, Mirror B, Swap, notes and Undo remain available. **Single view** hides the second stage without deleting its source or feedback; Undo restores the pair.
+A new review without a configured event opens in **Just video**. Choose an event through **Review tools** when you need pack-specific grades or analysis. The library's event preference applies to new reviews. Saved reviews keep their event and schema.
 
-A new unconfigured review is **Just video**. Choose its event when marks or analysis are needed. The library's event preference only applies to new reviews. A saved review retains its own event/schema rather than adopting whichever event is selected in the library later. A legacy review with unknown context asks for an explicit choice.
-
-Attribute labels come from the chosen pack. **Good** and **Needs work** are human judgments on that attribute at the displayed frame. They are not automatic model grades, universal technique judgments, or start/contact timing markers. A note is attached to the current frame. Keyboard shortcuts are suppressed while entering text or using modal dialogs.
-
-Desktop keys: Space play/pause; arrows frame step; S sync; L link/unlink; M mirror B; G/R human marks; Ctrl/Cmd+Z Undo; A analyze. Touch targets and labeled primary actions remain available without shortcuts.
+Desktop keys include Space for playback, Left/Right for stepping, S to link at the displayed frames, L to toggle the link, M to mirror the subject, G/R to grade, Ctrl/Cmd+Z for undo, and A for Analyze. Tab reveals hidden controls and moves keyboard focus. Use Up/Down on the focused divider to resize the split.
 
 ## Reopening and recovery
 
-Local presentation records retain active stage/attribute, playheads, event/schema and exact profile version. They live separately from Project JSON, so a playback-position checkpoint cannot overwrite newer marks or annotations. The library orders recent visits rather than moving tiles on every playback tick.
+Local presentation records retain the active stage and attribute, playheads, event and schema, exact profile version, divider, control pin, and source framing. A saved loop resumes for the same verified linked sources and offset. They live separately from Project JSON, so a playback-position checkpoint cannot overwrite newer marks or annotations. The library orders recent visits rather than moving tiles on every playback tick.
 
 Missing or changed sources keep their saved review and feedback. A changed source is not resumed at an unverifiable old timestamp. Replace an unavailable stage explicitly. Presentation signatures are lightweight file-revision checks, not research provenance or a substitute for feedback SHA-256.
 
@@ -53,7 +54,7 @@ Unrecognized/corrupt future context is not silently erased. A missing exact prof
 
 Export preserves the existing explicit choice of profile only, profile plus marks, or full overlay. Import keeps existing replace/keep/merge behavior and source/event-bound feedback safeguards. This redesign does not change package schemas, historical scores or feedback provenance.
 
-A video on comparison stage B and a fitted coaching profile are different things. The former is a visual reference; the latter is a versioned measurement reference for optional analysis. Neither is implicitly inferred from a filename or another person on screen.
+The top stage holds the visual comparison reference and the bottom stage holds the subject. The optional analysis profile supplies a versioned measurement reference independent of either stage.
 
 ## Analysis and limits
 
@@ -71,7 +72,8 @@ flutter test --coverage
 
 # Focused visual, persistence and recovery checks.
 flutter test test/ui_redesign_test.dart test/review_presentation_test.dart \
-  test/thumbnail_service_test.dart test/ui_restore_test.dart --reporter expanded
+  test/thumbnail_service_test.dart test/ui_restore_test.dart \
+  test/workspace_screen_test.dart test/footage_review_tools_test.dart --reporter expanded
 
 # Generate screenshot candidates for inspection, not approved golden baselines.
 flutter test test/ui_redesign_test.dart --update-goldens --dart-define=CAPTURE_UI=true
@@ -100,6 +102,18 @@ flutter test integration_test/app_e2e_test.dart -d linux \
 
 The native workflow uses real licensed/generated media and an explicitly synthetic profile for comparison/package plumbing. Those fixtures do not validate coaching accuracy. Native texture capture can differ from visible device presentation. See [media attribution](integration_test/assets/ATTRIBUTION.md).
 
+The [iOS Simulator CI harness](../../scripts/test_ios_runtime.sh) provisions licensed and generated fixtures for the native runtime test. To repeat the model-linkage, analysis and video-format checks on Linux, use a separate checkout. In that checkout append these test-only entries to `flutter.assets` in `apps/strathvision/pubspec.yaml`.
+
+```yaml
+    - integration_test/assets/cleave.webm
+    - integration_test/assets/coach_package.zip
+    - integration_test/assets/hdr_hlg.mov
+    - integration_test/assets/cleave_sideways.webm
+    - integration_test/assets/clip25.mp4
+```
+
+Run `flutter test integration_test/native_runtime_test.dart -d linux --reporter expanded` from the app directory. This fixture uses a phone-sized viewport on Linux. Keep the asset declarations in the test checkout so they stay out of production bundles.
+
 For Android decoder/package checks, the existing `scripts/run_android_player_test.sh` remains available. Physical Windows/macOS/iPhone/Android acceptance, production signing and measured profile-mode frame times must be recorded from actual devices; a passing build does not close them.
 
 ## Run and build per platform
@@ -112,7 +126,7 @@ For Android decoder/package checks, the existing `scripts/run_android_player_tes
 | iOS simulator | `flutter run -d ios` | `flutter build ios --simulator` |
 | macOS | `flutter run -d macos` | `flutter build macos --release` |
 
-Build Windows on Windows and Apple targets on a Mac. [Distribution](../../docs/DISTRIBUTION.md) distinguishes test packages, signing and actual device acceptance. No release or main-branch merge is implied by the redesign draft PR.
+Build Windows on Windows and Apple targets on a Mac. Use a clean build directory when switching Linux between debug, profile and release modes, since Flutter shares generated GTK engine files. [Distribution](../../docs/DISTRIBUTION.md) distinguishes test packages, signing and actual device acceptance. No release or main-branch merge is implied by the redesign draft PR.
 
 ## Data location
 

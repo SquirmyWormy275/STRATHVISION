@@ -19,6 +19,8 @@ class FakeStagePlayer implements StagePlayer {
   static const frame = Duration(microseconds: 33333);
 
   final Duration clipDuration;
+  @override
+  double? get videoAspectRatio => 16 / 9;
   final _changes = StreamController<void>.broadcast(sync: true);
   final List<String> log = [];
 
@@ -34,6 +36,8 @@ class FakeStagePlayer implements StagePlayer {
   Duration get duration => openedPath == null ? Duration.zero : clipDuration;
   @override
   bool get playing => _playing;
+  @override
+  bool get completed => hasMedia && _position == clipDuration;
   @override
   bool get hasMedia => openedPath != null;
   @override
@@ -130,9 +134,9 @@ class FakeStagePlayer implements StagePlayer {
 
   @override
   Widget view({required bool mirror}) => ColoredBox(
-        key: Key('fake-video${mirror ? '-mirrored' : ''}'),
-        color: const Color(0xFF101010),
-      );
+    key: Key('fake-video${mirror ? '-mirrored' : ''}'),
+    color: const Color(0xFF101010),
+  );
 
   @override
   Future<void> dispose() async {

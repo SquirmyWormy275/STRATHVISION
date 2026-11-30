@@ -231,6 +231,8 @@ void main() {
         await tester.pump();
         expect(analysis.running, isTrue);
         expect(find.byKey(const Key('analysis-running')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('analysis-evidence')));
+        await tester.pump();
         final deadline = DateTime.now().add(const Duration(minutes: 10));
         while (analysis.running && DateTime.now().isBefore(deadline)) {
           await tester.runAsync(
@@ -291,7 +293,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         expect(analysis.choices, hasLength(1));
         expect(analysis.selectedProfile!.label, 'Laptop Coach · v1');
-        await tester.tap(find.byKey(const Key('analyze')));
+        await tester.tap(find.byKey(const Key('analysis-rerun')));
         await tester.pump();
         final comparisonDeadline = DateTime.now().add(
           const Duration(minutes: 2),

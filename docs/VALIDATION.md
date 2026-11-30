@@ -122,6 +122,25 @@ CI uses Ubuntu 24.04, Xvfb and software rendering for a fixed GTK/libmpv baselin
 
 `app_e2e_test.dart` deliberately rejects copied reference footage, then installs the **synthetic** laptop package for comparison/trend/export screens. It no longer presents duplicated footage as a valid independent profile. CI runs it alongside the focused native checks; it also remains useful as a local desktop acceptance run.
 
+## Footage-first workspace, November 2026
+
+The private Linux check opened original training footage in stock native media_kit/libmpv under an isolated Weston Wayland compositor. The baseline used implementation commit `10e998b`. The comparison used the same playheads, theme, viewport and fitted framing, with the redesign's default divider and controls visible. The figures below are percentages of usable review area occupied by the fitted video rectangles, including pixels behind translucent chrome and excluding letterboxing.
+
+| Review viewport | Landscape + portrait before | After | Two landscape clips before | After |
+|---|---:|---:|---:|---:|
+| 390 × 844 portrait | 18.2% | 56.3% | 27.7% | 52.0% |
+| 844 × 390 landscape | 27.3% | 26.8% | 41.5% | 40.7% |
+| 1280 × 720 desktop | 31.1% | 32.7% | 46.0% | 49.7% |
+| 680 × 340 short window | 33.3% | 28.9% | 48.0% | 43.9% |
+
+The fixed vertical stack makes both attempts much larger in portrait and trades some fitted area for consistent order in short landscape windows. The adaptive dock sits outside both fitted rectangles in the three wider mixed-aspect viewports. In portrait, 47.9% of the viewport is footage outside the dock for the mixed-aspect pair, or 44.6% with 160% text scaling. With two landscape sources in the 680 × 340 window, 28.7% remains outside the dock. Both clips rendered at 160% text scaling in the 390 × 844 and 680 × 340 layouts. Source videos, screenshots and detailed capture coordinates are retained privately.
+
+The Linux end-to-end run exercised guided linking, slow playback, stepping, mirroring, grading, undo, reopening and contextual analysis with real decoding. The three asset-provisioned native runtime tests passed, including a phone-sized workspace with ten measurements and one usable stroke, a comparison using the synthetic profile package with its patch, and saved SQLite comparison history. HDR and sideways fixtures decoded, and the no-person and corrupt fixtures were rejected. The Android API 36 emulator passed five native decoder tests, including repeated synchronized loop wrapping at slow speed. The tested Android configuration used the host GPU. These checks cover software behavior. Physical Android/iPhone, Windows/macOS, assistive technology and sustained 60 fps target-device checks remain open.
+
+A separate 1280 × 844 Flutter profile sample used stock media_kit with llvmpipe software rendering. The reference was a 960 × 540 variable-frame-rate original. The subject was an upright 540 × 960 derivative used for the software sample. High-resolution source footage with rotation metadata triggered a native crop assertion in the stock software fallback. A baked 1080 × 1920 portrait also rendered with a square clamp in that fallback. The original footage played upright in the separate hardware-backed Weston run.
+
+Across four six-second playback intervals at 1×, the engine reported 75–104 timed Flutter frames per interval. Raster p95 was 10.78–11.77 ms with controls visible and 7.84–9.54 ms when hidden. Full frame-span p95 across those intervals was 39.99–94.20 ms. Four linked scrub drags with 192 pointer moves produced a longest frame span of 213.48 ms and measured 106–350 ms from release to decoder settlement, including the harness's 16 ms wait. This bounded software-rendered sample establishes the observed timing and does not meet the sustained 60 fps acceptance bar.
+
 ## Physical-device acceptance record
 
 Track outstanding devices in [issue #2](https://github.com/SquirmyWormy275/STRATHVISION/issues/2). Fill this record only from observed results:
@@ -131,8 +150,11 @@ Commit / build run / artifact SHA-256:
 Tester, date, device model, OS and installation method:
 Cold launch and native file picker: pass | fail | not tested
 Profile import, restart, metadata persistence:
-Two clips, sync, 0.25x playback, frame step, mirror:
-Marks, undo, reopen:
+Vertical comparison split in portrait and landscape, full-frame fit:
+Guided link, 0.25× playback, frame step, linked loop and clear:
+Mirror, zoom/pan/reset, frame-bound drawing, undo and reopen:
+Watch controls, large text, screen reader and keyboard where available:
+Scrubbing and playback frame timing:
 Desktop package -> phone, compare offline, patches/adapters present:
 Renamed identical source matches imported marks:
 Same-name different source and legacy marks stay unbound:

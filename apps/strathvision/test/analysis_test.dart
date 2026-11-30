@@ -67,7 +67,7 @@ void main() {
   }
   Future<void> inspectRow(WidgetTester tester, String key) async {
     final scrollable = find.descendant(
-      of: find.byKey(const Key('analysis-metrics')),
+      of: find.byKey(const Key('analysis-panel')),
       matching: find.byType(Scrollable),
     ).first;
     await tester.scrollUntilVisible(find.byKey(Key(key)), 120, scrollable: scrollable);
@@ -89,7 +89,8 @@ void main() {
     expect(validateMetricVector(json), isEmpty);
     expect(json['specialist_residuals'], contains('slope_residual'));
     expect(find.byKey(const Key('analysis-panel')), findsOneWidget);
-    expect(find.text('Phase 1'), findsWidgets);
+    expect(find.byKey(const Key('analysis-observation')), findsOneWidget);
+    await tap(tester, 'analysis-evidence');
     for (final key in (json['metrics'] as Map).keys) {
       await inspectRow(tester, 'metric-$key');
     }
@@ -116,16 +117,27 @@ void main() {
     expect(players[0].position, FakeStagePlayer.frame);
     await unmountApp(tester);
   });
-  testWidgets('narrow details close back to the same video', (tester) async {
+  testWidgets('narrow observation preserves both clips and their playheads', (tester) async {
     await pumpApp(tester, recording(AnalysisEngine(pack: pack)), size: const Size(420, 900));
-    clipQueue.add('/clips/session.mp4');
+    clipQueue.addAll(['/clips/session.mp4', '/clips/reference.mp4']);
     await tap(tester, 'open-workspace');
+    await tap(tester, 'load-B');
+    players[0].jumpTo(const Duration(seconds: 3));
+    players[1].jumpTo(const Duration(seconds: 5));
     await tap(tester, 'analyze');
     final panel = tester.getRect(find.byKey(const Key('analysis-panel')));
-    final stage = tester.getRect(find.byKey(const Key('stage-A')));
-    expect(panel.overlaps(stage), isTrue);
+    final reference = tester.getRect(find.byKey(const Key('stage-A')));
+    final subject = tester.getRect(find.byKey(const Key('stage-B')));
+    expect(panel.overlaps(reference), isFalse);
+    expect(panel.overlaps(subject), isFalse);
+    expect(reference.bottom, lessThan(subject.top));
+    expect(reference.height + subject.height, greaterThan(panel.height));
+    expect(find.byKey(const Key('analysis-observation')), findsOneWidget);
     await tap(tester, 'analysis-close');
     expect(find.byKey(const Key('stage-A')), findsOneWidget);
+    expect(find.byKey(const Key('stage-B')), findsOneWidget);
+    expect(players[0].position, const Duration(seconds: 3));
+    expect(players[1].position, const Duration(seconds: 5));
     expect(tester.takeException(), isNull);
     await unmountApp(tester);
   });
@@ -147,7 +159,7 @@ void main() {
     await tap(tester, 'analysis-rerun');
     expect(attempts, 2);
     expect(find.byKey(const Key('analysis-error')), findsNothing);
-    expect(find.byKey(const Key('analysis-metrics')), findsOneWidget);
+    expect(find.byKey(const Key('analysis-observation')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountApp(tester);
   });
@@ -160,7 +172,7 @@ void main() {
     clipQueue.add('/clips/session.mp4');
     await tap(tester, 'open-workspace');
     await tap(tester, 'analyze');
-    expect(find.byKey(const Key('analysis-metrics')), findsOneWidget);
+    expect(find.byKey(const Key('analysis-observation')), findsOneWidget);
     await tap(tester, 'analysis-rerun');
     expect(find.byKey(const Key('analysis-error')), findsOneWidget);
     expect(find.byKey(const Key('analysis-metrics')), findsNothing);
@@ -191,7 +203,7 @@ void main() {
     await tap(tester, 'open-workspace');
     await tap(tester, 'analyze');
     await tap(tester, 'analysis-close');
-    expect(find.text('Analyze again'), findsOneWidget);
+    expect(find.byTooltip('Analyze again'), findsOneWidget);
     await tap(tester, 'analyze');
     expect(attempts, 2, reason: 'Analyze must not silently reopen old measurements.');
     expect(find.byKey(const Key('analysis-error')), findsOneWidget);

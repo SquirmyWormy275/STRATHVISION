@@ -57,7 +57,8 @@ void main() {
     await tester.tap(find.byKey(const Key('open-workspace')));
     await tester.pumpAndSettle();
     expect(find.text('session'), findsOneWidget);
-    expect(find.text('Single view'), findsOneWidget);
+    expect(find.byTooltip('Add comparison clip'), findsOneWidget);
+    expect(find.byKey(const Key('timeline-A')), findsOneWidget);
     expect(find.byKey(const Key('stage-A')), findsOneWidget);
     expect(find.byKey(const Key('stage-B')), findsNothing);
 

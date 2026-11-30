@@ -69,11 +69,16 @@ void main() {
     await tapKey('event-timber/underhand');
     expect(find.text('Underhand'), findsOneWidget);
     await tapKey('open-workspace');
+    await tapKey('review-tools');
+    await tapKey('mark-mode');
     expect(find.byKey(const Key('attr-Slope')), findsOneWidget);
     expect(find.byKey(const Key('attr-Timing')), findsNothing);
+    await tapKey('review-tools');
+    await tapKey('mark-mode');
     await tapKey('analyze');
+    await tapKey('analysis-evidence');
     final measurementScroll = find.descendant(
-      of: find.byKey(const Key('analysis-metrics')),
+      of: find.byKey(const Key('analysis-panel')),
       matching: find.byType(Scrollable),
     ).first;
     for (final label in ['Entry slope', 'Hinge at entry']) {
@@ -92,7 +97,9 @@ void main() {
     expect(saved, 'timber/standing_block');
     final project = (await tester.runAsync(() => db.select(db.projectRows).get()))!.single;
     await tapKey('project-${project.projectId}');
+    await tapKey('review-tools');
     expect(find.text('Underhand'), findsOneWidget);
+    await tapKey('mark-mode');
     expect(find.byKey(const Key('attr-Slope')), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());

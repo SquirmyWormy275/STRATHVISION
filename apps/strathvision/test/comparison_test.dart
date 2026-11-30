@@ -132,6 +132,7 @@ void main() {
     }
 
     Future<void> tap(WidgetTester tester, String key) async {
+      await tester.ensureVisible(find.byKey(Key(key)));
       await tester.tap(find.byKey(Key(key)));
       await tester.pumpAndSettle();
     }
@@ -175,6 +176,7 @@ void main() {
     ) async {
       await pump(tester, patches: {'slope_residual_v2.patch': patchV2()});
       await tap(tester, 'analyze');
+      await tap(tester, 'analysis-evidence');
 
       expect(find.text('Profile'), findsOneWidget);
       expect(find.text('Coach · v1'), findsOneWidget);
@@ -219,6 +221,7 @@ void main() {
     ) async {
       await pump(tester);
       await tap(tester, 'analyze');
+      await tap(tester, 'analysis-evidence');
       expect(find.byKey(const Key('comparison')), findsOneWidget);
       await tap(tester, 'profile-select');
       await tester.tap(find.text('Measurements only').last);
@@ -233,6 +236,7 @@ void main() {
     ) async {
       await pump(tester, choices: const []);
       await tap(tester, 'analyze');
+      await tap(tester, 'analysis-evidence');
       expect(find.byKey(const Key('no-profiles')), findsOneWidget);
       expect(find.byKey(const Key('comparison')), findsNothing);
     });

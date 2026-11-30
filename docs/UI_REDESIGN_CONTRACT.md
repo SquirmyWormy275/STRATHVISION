@@ -17,6 +17,14 @@ Settings key `review.presentation.v1:<project_id>` holds an envelope with `lease
   "profile_chosen": true,
   "positions_ms": {"clip-id": 5860},
   "source_signatures": {"clip-id": "presentation-revision"},
+  "stage_playheads": {
+    "a": {"clip_id": "clip-id", "source_signature": "presentation-revision", "time_ms": 5860}
+  },
+  "split_fraction": 0.5,
+  "controls_pinned": false,
+  "source_views": {
+    "clip-id": {"source_signature": "presentation-revision", "scale": 1.5, "pan_x": 0.1, "pan_y": 0}
+  },
   "viewed_at": "2026-11-07T00:00:00.000Z"
 }
 ```
@@ -51,9 +59,9 @@ The pencil opens line, arrow and angle tools for the selected stage, with undo. 
 
 ## Footage-first persistence and clocks
 
-Additive presentation state stores the divider fraction, control pinning, per-source view transforms and an optional linked loop. Identity transforms and default divider/pinning apply to older records. View transforms contain finite bounded scale and normalized pan, keyed to clip identity with its saved source signature. A loop records ordered start/end milliseconds in the reference clock and is bound to the ordered source pair and valid offset. Its legal interval is the intersection of the reference duration with the subject duration shifted by the offset. Seek both playheads when wrapping. Revalidate on source, order, duration or link changes. Inspection, open menus, evidence detail and in-progress gestures are transient. Continue to honor lease/revision ordering and failed save recovery.
+Additive presentation state stores the divider fraction, control pinning, per-source view transforms and an optional linked loop. Older records default to identity transforms, an even split and unpinned controls. `stage_playheads` preserves separate positions when both stages refer to one source. The original `positions_ms` and `source_signatures` remain the fallback for old records. View transforms contain finite bounded scale and normalized pan, keyed to clip identity with its saved source signature. The optional `linked_loop` contains `start_ms` and `end_ms` in the reference clock, `clip_a_id` and `clip_b_id`, `signature_a` and `signature_b`, and `offset_ms`. It applies to the ordered source pair and its saved offset. Its legal interval is the intersection of the reference duration with the subject duration shifted by the offset. Seek both playheads when wrapping. Revalidate on source, order, duration or link changes. Inspection, open menus, evidence detail and in-progress gestures are transient. Continue to honor lease/revision ordering and failed save recovery.
 
-Visual geometry is additive local annotation data. Store an annotation ID, clip ID, original-source revision, canonical presentation time, frame information where available, shape kind, and two normalized vertices for lines/arrows or three for angles. Coordinates refer to the decoder-oriented source image before user mirroring, zooming and panning, with origin at its top left. Apply the same transform and clipping to video and geometry. Render geometry only on the applicable source and frame, using the decoder cadence where available. Preserve legacy text annotations and omit stale geometry when source identity cannot be verified. Drawings remain review annotations, separate from red/green marks and learning, and are reversible through review undo.
+Project `visual_annotations[]` stores local geometry separately from text notes. Each record has `annotation_id`, `clip_id`, `source_signature`, verified `time_us`, optional decoder `frame_duration_us`, `kind` (`line`, `arrow` or `angle`), and `points` as two or three `[x, y]` pairs in the unit interval. An angle uses its middle point as the vertex. Coordinates refer to the decoder-oriented source image before user mirroring, zooming and panning, with origin at its top left. Apply the same transform and clipping to video and geometry. Render geometry only on the applicable source and frame, using decoder cadence where available. Preserve legacy text annotations and omit stale geometry when the source revision cannot be verified. Drawing remains separate from red/green grades and learning. The pencil palette can undo the latest drawing for the selected source, including after reopening.
 
 ## Footage-first acceptance
 

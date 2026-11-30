@@ -431,6 +431,7 @@ Sync state, annotations, and marks must be persistable inside a Project. Guided 
     }
   ],
   "annotations": [],
+  "visual_annotations": [],
   "linked_profile_ids": [],
   "marks": [],
   "workspace": {
@@ -464,7 +465,7 @@ Sync state, annotations, and marks must be persistable inside a Project. Guided 
 
 The person chosen is the detected person whose box contains the point on that frame (the smallest such box, otherwise the nearest). Tracking is deterministic, so the same entry always selects the same person.
 
-`sync_relationships[]`: `offset_ms = position_b_ms - position_a_ms` at the moment Set Sync Point is pressed. Locked playback keeps `position_b = position_a + offset_ms`. At most one relationship exists per (clip_a_id, clip_b_id) pair. Setting it again replaces the old one, and Clear Sync removes it.
+`sync_relationships[]`: `offset_ms = position_b_ms - position_a_ms` using the decoder-confirmed positions when the reviewer chooses **Link here**. Locked playback keeps `position_b = position_a + offset_ms`. At most one relationship exists per (clip_a_id, clip_b_id) pair. Setting it again replaces the old one, and Clear Sync removes it.
 
 `marks[]`: red/green per attribute on the current stroke. Until stroke segmentation exists (Phase 3+), a mark is anchored to the clip timestamp and `stroke_index` is null.
 
@@ -481,7 +482,7 @@ The person chosen is the detected person whose box contains the point on that fr
 }
 ```
 
-`annotations[]`: a text note or visual annotation on the active source at its current position. The text-note shape is shown below. Visual annotations use the additive [geometry contract](UI_REDESIGN_CONTRACT.md#footage-first-persistence-and-clocks).
+`annotations[]`: text notes on the active source at its current position.
 
 ```json
 {
@@ -492,6 +493,8 @@ The person chosen is the detected person whose box contains the point on that fr
   "created_at": "iso8601"
 }
 ```
+
+`visual_annotations[]` (optional): frame-bound lines, arrows and angles. See the additive [geometry contract](UI_REDESIGN_CONTRACT.md#footage-first-persistence-and-clocks).
 
 `workspace`: which clip is on each stage, plus view state, so a reopened project restores the same pair and its sync.
 

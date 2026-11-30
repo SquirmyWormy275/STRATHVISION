@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -9,7 +10,9 @@ import 'package:media_kit_video/media_kit_video.dart';
 abstract class StagePlayer {
   Duration get position;
   Duration get duration;
+  double? get videoAspectRatio;
   bool get playing;
+  bool get completed;
   bool get hasMedia;
   Stream<void> get changes;
   Future<void> open(String path);
@@ -30,6 +33,7 @@ class MediaKitStagePlayer implements StagePlayer {
       _player.stream.position.listen((_) => _changes.add(null)),
       _player.stream.duration.listen((_) => _changes.add(null)),
       _player.stream.playing.listen((_) => _changes.add(null)),
+      _player.stream.completed.listen((_) => _changes.add(null)),
     ];
     final native = _player.platform;
     if (native is NativePlayer) {
@@ -37,7 +41,8 @@ class MediaKitStagePlayer implements StagePlayer {
       unawaited(native.setProperty('keep-open', 'yes'));
     }
     // Create video output before open: otherwise media_kit can disable vid.
-    _video;
+    _video.notifier.addListener(_watchOutputRect);
+    _watchOutputRect();
   }
   final Player _player = Player();
   late final VideoController _video = VideoController(
@@ -52,38 +57,56 @@ class MediaKitStagePlayer implements StagePlayer {
   final _changes = StreamController<void>.broadcast();
   late final List<StreamSubscription<Object?>> _subs;
   bool _hasMedia = false;
+  ValueListenable<Rect?>? _outputRect;
+
+  void _watchOutputRect() {
+    _outputRect?.removeListener(_outputResized);
+    _outputRect = _video.notifier.value?.rect;
+    _outputRect?.addListener(_outputResized);
+    _outputResized();
+  }
+
+  void _outputResized() => _changes.add(null);
   Duration? _pendingSeek;
-  Duration? _confirmationTarget;
+  bool _seekNeedsConfirmation = false;
+  int _seekRevision = 0;
   DateTime _pendingSince = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// Decoder-reported position, never an optimistic seek target.
   Duration get decoderPosition => _player.state.position;
-  double? get aspectRatio {
-    final w = _player.state.width, h = _player.state.height;
-    return w == null || h == null || h <= 0 ? null : w / h;
+  @override
+  double? get videoAspectRatio {
+    final output = _outputRect?.value;
+    return output != null && output.width > 1 && output.height > 1
+        ? output.width / output.height
+        : null;
   }
 
   Future<bool> settleSeek() async {
-    final target = _confirmationTarget;
-    if (target == null || playing) return true;
-    final frameUs = 1e6 / await frameRate();
-    final toleranceUs = (frameUs / 2).round() + 2000;
-    // A seek at or past the last frame settles on that frame's start time,
-    // about one frame before the reported duration.
-    final durationUs = duration.inMicroseconds;
-    final atEnd =
-        durationUs > 0 && target.inMicroseconds >= durationUs - 1.5 * frameUs;
-    final end = DateTime.now().add(const Duration(seconds: 2));
-    while (DateTime.now().isBefore(end)) {
-      final decoderUs = decoderPosition.inMicroseconds;
-      if ((decoderUs - target.inMicroseconds).abs() <= toleranceUs ||
-          (atEnd && decoderUs >= durationUs - 2.5 * frameUs)) {
-        if (_confirmationTarget == target) _confirmationTarget = null;
-        return true;
+    final until = DateTime.now().add(const Duration(seconds: 2));
+    while (_seekNeedsConfirmation &&
+        !playing &&
+        DateTime.now().isBefore(until)) {
+      final revision = _seekRevision;
+      final native = _player.platform;
+      if (native is NativePlayer &&
+          await native.getProperty('seeking') == 'no') {
+        // Exact seeks land on decoded timestamps, which can be irregular in
+        // variable-rate footage. Wait for the stream to reflect the native
+        // timestamp instead of requiring it to equal the requested playhead.
+        final seconds = double.tryParse(await native.getProperty('time-pos'));
+        if (seconds != null &&
+            seconds.isFinite &&
+            (decoderPosition.inMicroseconds - seconds * 1e6).abs() < 1000 &&
+            revision == _seekRevision) {
+          _seekNeedsConfirmation = false;
+          _pendingSeek = null;
+          return true;
+        }
       }
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
-    return false;
+    return !_seekNeedsConfirmation || playing;
   }
 
   @override
@@ -107,6 +130,8 @@ class MediaKitStagePlayer implements StagePlayer {
   @override
   bool get playing => _player.state.playing;
   @override
+  bool get completed => _player.state.completed;
+  @override
   bool get hasMedia => _hasMedia;
   @override
   Stream<void> get changes => _changes.stream;
@@ -118,7 +143,8 @@ class MediaKitStagePlayer implements StagePlayer {
     }
     _fps = null;
     _pendingSeek = null;
-    _confirmationTarget = null;
+    _seekNeedsConfirmation = false;
+    _seekRevision++;
     _hasMedia = false;
     await _player.stop();
     final ready = Completer<void>();
@@ -167,7 +193,8 @@ class MediaKitStagePlayer implements StagePlayer {
     await _player.stop();
     _hasMedia = false;
     _pendingSeek = null;
-    _confirmationTarget = null;
+    _seekNeedsConfirmation = false;
+    _seekRevision++;
     _changes.add(null);
   }
 
@@ -176,7 +203,8 @@ class MediaKitStagePlayer implements StagePlayer {
     // Playback supersedes any unconfirmed seek; a later pause must not wait
     // for the decoder to return to the old target.
     _pendingSeek = null;
-    _confirmationTarget = null;
+    _seekNeedsConfirmation = false;
+    _seekRevision++;
     return _player.play();
   }
 
@@ -185,7 +213,8 @@ class MediaKitStagePlayer implements StagePlayer {
   @override
   Future<void> seek(Duration position) {
     _pendingSeek = position;
-    _confirmationTarget = position;
+    _seekNeedsConfirmation = true;
+    _seekRevision++;
     _pendingSince = DateTime.now();
     _changes.add(null);
     return _player.seek(position);
@@ -195,7 +224,9 @@ class MediaKitStagePlayer implements StagePlayer {
   Future<void> setRate(double rate) => _player.setRate(rate);
   double? _fps;
   @override
-  Future<double> frameRate() async {
+  Future<double> frameRate() async => await detectedFrameRate() ?? 30;
+
+  Future<double?> detectedFrameRate() async {
     if (_fps != null) return _fps!;
     final native = _player.platform;
     if (native is NativePlayer && _hasMedia) {
@@ -208,7 +239,7 @@ class MediaKitStagePlayer implements StagePlayer {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       }
     }
-    return 30;
+    return null;
   }
 
   @override
@@ -235,6 +266,8 @@ class MediaKitStagePlayer implements StagePlayer {
 
   @override
   Future<void> dispose() async {
+    _video.notifier.removeListener(_watchOutputRect);
+    _outputRect?.removeListener(_outputResized);
     for (final s in _subs) {
       await s.cancel();
     }

@@ -2,13 +2,13 @@
 
 **Review athletic technique locally. Compare clips, inspect measurements, and test whether bounded model updates help.**
 
-STRATHVISION is a Flutter prototype for athletes and coaches working with technique video. Its dual-video workspace works without AI: align two clips, play them together in slow motion, step through frames, and save feedback. Optional local analysis compares movement with a private reference profile and shows the measurements behind the score.
+STRATHVISION is a Flutter prototype for athletes and coaches working with technique video. Its footage-first workspace stacks the reference above the subject. Reviewers can align and loop a movement, slow it down, fit or zoom each clip, and add frame-bound drawings or human grades. Optional local analysis shows a timed observation and opens the measurements behind a private-profile comparison on demand.
 
 The engineering contribution is a complete path from video review to a versioned, inspectable analysis package: a cross-platform client, a shared Dart engine, declarative sport packs, and a desktop research workbench. CARNE ASADA investigates whether small, constrained model edits can improve agreement with genuine coaching feedback. **That learning benefit has not been established.**
 
 ## Start here
 
-1. [Try the review workflow](docs/GETTING_STARTED.md): two bundled test clips, sync, slow motion, marks, and reopening a project.
+1. [Review two bundled test clips](docs/GETTING_STARTED.md) to try alignment, slow playback, looping and saved marks.
 2. [Set up and run the app](apps/strathvision/README.md), or [download a test build](docs/DISTRIBUTION.md).
 3. [Understand the architecture](docs/ARCHITECTURE.md), then follow the [learning guide](docs/wiki/Home.md).
 4. [Inventory local footage](docs/DATASETS.md), deduplicate originals and review session provenance before choosing a model.
@@ -20,7 +20,7 @@ For product context, read the [OnForm feature review and implementation comparis
 
 | Area | Current scope | Evidence and limits |
 |---|---|---|
-| Video review | Two players, sync, slow motion, stepping, mirror, saved projects and red/green marks | [Real-decoder checks](apps/strathvision/integration_test/real_player_test.dart); physical-device acceptance remains open |
+| Video review | Stacked clips, guided alignment, linked timeline and loop, framing, drawings and human grades | [Workspace walkthrough](docs/wiki/Dual-Video-Workspace.md) · [Real-decoder checks](apps/strathvision/integration_test/real_player_test.dart). Physical-device acceptance remains open |
 | Local analysis | Person selection, BlazePose/ONNX, phases, metrics and profile comparison | [Native pose test](apps/strathvision/integration_test/real_pose_test.dart); implement position is a **grip/forearm proxy**, not detected tool position |
 | Private profiles | Desktop fitting, quality gates, versioned file transfer, phone inference | [Builder](packages/analysis_engine/lib/src/builder.dart); renamed copies count once, but different files are not necessarily independent sessions |
 | Inspectable comparison | Score decomposition, confidence-aware ordering, warnings and historical results | [Comparison tests](packages/analysis_engine/test/compare_test.dart); confidence is heuristic, not calibrated uncertainty or a technique grade |
