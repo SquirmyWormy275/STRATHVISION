@@ -2,13 +2,13 @@
 
 <!-- Machine-updated by scripts/handoff.sh. The fields between the markers are parsed; edit them by hand only if the script can't. -->
 <!-- STATE:BEGIN -->
-owner: none
-heartbeat: 2026-11-30T19:24:26Z
+owner: codex
+heartbeat: 2026-11-30T20:14:17Z
 branch: implementation
 phase: Footage-first review
 task: Local implementation and validation complete
 next: Use docs/VALIDATION.md to collect physical-device, assistive-technology and target-device performance evidence. The signed iPhone analysis retest and original-footage archive verification remain open under Blockers.
-owned_paths: 
+owned_paths: tools/datasets/archive_gurr_release.py tools/datasets/test_archive_gurr_release.py
 active_processes: none
 <!-- STATE:END -->
 
@@ -94,6 +94,7 @@ The table below preserves milestone evidence from its original dates. “Done”
 ## Log
 
 <!-- newest first; scripts/handoff.sh prepends entries below this line -->
+- 2026-11-30T20:14:17Z **codex** — Claimed: Fix the release-asset pagination finding blocking PR #11
 - 2026-11-30T19:24:26Z **codex** — Released: Footage-first review implementation, contracts, guides and local validation complete → next: Use docs/VALIDATION.md to collect physical-device, assistive-technology and target-device performance evidence. The signed iPhone analysis retest and original-footage archive verification remain open under Blockers.
 - 2026-11-30T19:24:26Z **codex** — Record final original-footage review validation and Linux release smoke → next: Collect physical-device and assistive-technology acceptance and measure playback and scrub frame timing on target hardware per docs/VALIDATION.md. Keep signed iPhone analysis retest and SHA-256 verification of the original-footage archive as separate open work.
 - 2026-11-30T19:23:03Z **codex** — Implement the footage-first workspace and update its contracts, guides and native tests → next: Finish the native original-footage gesture check for framing, drawing and SQLite reopening. Record physical-device, accessibility and sustained 60 fps gates separately. Keep the signed iPhone analysis retest and original-footage archive verification open.
