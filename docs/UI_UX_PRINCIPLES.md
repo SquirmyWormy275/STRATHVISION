@@ -34,7 +34,7 @@ No layer is required. Additional clean footage alone produces recursive improvem
 - Controls (red/green, boundary drag, sync, record) respond on the frame they are touched. Backend latency is acceptable; control latency is not.
 - Empty and partial states (below Good, missing implement, single video, no coach package) look finished and useful, not disabled.
 - One primary action per screen.
-- Layout consistency supports spatial memory (big video left, mark controls bottom-right, stepper under video, etc.).
+- Layout consistency supports spatial memory. The reference stays above the subject at every viewport width, with playback and tools over the footage. The [footage-first review contract](UI_REDESIGN_CONTRACT.md#footage-first-review-interactions) governs review interactions.
 
 ## Aha Standard
 
@@ -119,7 +119,7 @@ Positive patterns to keep: motion that reinforces a real change, generous spacin
 
 The control that selects what is being graded. It must feel like part of video review.
 
-- Thin horizontal chip row. Appears in marking mode, or remains quietly present once the Good threshold is reached.
+- Thin horizontal chip row. Appears in marking mode.
 - Last-used priorities are pre-loaded. The most recent or most-greened attribute is visually current.
 - Tap a chip to make it active; red/green then apply only to that attribute on the current stroke. Long-press or a small “+” adds another attribute from the pack’s short predefined list. No free-text entry on the phone.
 - Switching chips does not move the playhead or change the current stroke.

@@ -1,27 +1,19 @@
-# Dual-Video Workspace
+# Dual-video workspace
 
-The dual-video workspace is the primary product surface.
+Compare a reference and subject by aligning a visible event, playing it at reduced speed, and recording observations at the relevant frame. The [first-review walkthrough](../GETTING_STARTED.md) uses the bundled test clips.
 
-## Required behaviors
+## Watch and align
 
-- Load two clips into stages A and B.
-- Scrub each timeline independently.
-- Set a sync point that records the offset between the current frames.
-- Play both locked together at the stored offset.
-- Control playback rate, including slow-motion values.
-- Frame-step the locked pair or the active stage.
-- Mirror stage B without breaking sync.
-- Persist the sync relationship and annotations inside a project.
+The reference stays above the subject at every width. The divider allocates space and the default framing fits each source. Double-tap a stage for a closer inspection, then return to the split. The floating dock fades during steady playback. Tap the footage or press Tab to bring the controls back, or choose **Pin controls**.
 
-## Why this is specified so tightly
+Use **Align** to pick a reference frame and subject frame, then choose **Link here**. Linked playback uses the saved offset and one timeline with a cue for each playhead. Unlink for independent seeking, or fine-tune the offset after linking. Frame-step controls appear when paused. The two decoders and the source frame cadence govern how closely the pictures track. [Playback implementation](../../apps/strathvision/lib/workspace/stage_player.dart) · [Review controller](../../apps/strathvision/lib/workspace/workspace_controller.dart)
 
-Most coaching apps treat side-by-side video as a secondary feature. In practice, the ability to align two movements quickly and scrub them in lockstep is the daily tool. If this layer is weak, the style-matching scores are irrelevant because users will not stay in the app.
+## Replay and mark
 
-The interaction model is therefore treated as a contract (see INTERFACES.md) rather than an implementation detail. Acceptance criteria for this phase require that a user can align two clips and play them locked at slow speed in under 15 seconds, and that the relationship survives reopening the project.
+Set a shared loop in **Review tools → Edit loop** to replay one movement. The loop uses the interval both sources can reach at their current offset. Zoom or pan either stage, or reset its fitted view. The pencil opens line, arrow and angle tools. Drawings follow their original source and frame through resizing, mirroring, and framing changes. **Grade a moment** opens human judgments and the selected event's attributes.
 
-## Design notes for implementation
+Closing a review saves its presentation state alongside the project. When a source changes or becomes unverifiable, old positions and drawings require a matching source revision before showing. [Presentation and annotation contract](../UI_REDESIGN_CONTRACT.md)
 
-- Video occupies the majority of the screen. Chrome is minimal.
-- Sync state is always visible.
-- Low pose/phase confidence on a clip is indicated before the user is encouraged to analyze it.
-- The workspace remains fully functional when the analysis engine is disabled or fails.
+## Inspect optional analysis
+
+**Analyze** opens a timed observation on the selected clip and keeps the videos visible. Use **Timing evidence** to inspect the measured phase and confidence, and **Evidence and settings** to see the detailed measurements, warnings and available reference profiles. Playback stays available during inference. [Style matching and evidence](Style-Matching.md) · [Acceptance checklist](../UI_REDESIGN_ACCEPTANCE.md)

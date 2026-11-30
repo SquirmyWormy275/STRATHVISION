@@ -1,0 +1,21 @@
+{
+  "format": "local-voice-review-ui/1",
+  "status": "passed",
+  "recorded_at": "2026-11-24T20:32:15.579184Z",
+  "platform": "linux",
+  "engine": "whisper.cpp/1.9.6",
+  "model": "base",
+  "transcript": "And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country.",
+  "audio_sha256": "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e",
+  "draft_edits_persisted": true,
+  "feedback_accepted": false,
+  "video_inputs": 0,
+  "mixture_edits": 0,
+  "profile_fixture": "Synthetic coach profile, no measured footage.",
+  "scope": "Real speech and native Linux review UI; not coaching accuracy.",
+  "app_commit": "5380ff2dcc3696789a6f8a4b70b8a252f6b68f1b",
+  "screenshot_retained_locally": "research-data/transcription/ui-review.png",
+  "screenshot_sha256": "07c8bde2ddd822930230b095ce338ddeebfb9136e6336f9193a7cbab68026cdf",
+  "original_report_sha256": "6d9a135aa537e0515dbb59d67090cbc1708b497380eca16e2e0f2deb5d7b934f",
+  "test": "apps/strathvision/integration_test/local_voice_review_test.dart"
+}

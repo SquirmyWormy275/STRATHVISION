@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import '../analysis/analysis_controller.dart';
 import '../packs/placeholder_pack.dart';
 import '../vision/pose_service.dart';
-import '../workspace/workspace_controller.dart';
 import 'athlete_picker.dart';
+import 'workspace_widgets.dart' show formatTime, stageName;
 
 const _tabular = [FontFeature.tabularFigures()];
 
@@ -66,35 +66,42 @@ class _ProfileSelector extends StatelessWidget {
               'Build or import a profile to compare against it.',
               key: const Key('no-profiles'),
               style: muted,
-            )
-          else
-            Row(
-              children: [
-                Text('Compare with', style: muted),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: DropdownButton<String>(
-                    key: const Key('profile-select'),
-                    isExpanded: true,
-                    isDense: true,
-                    underline: const SizedBox.shrink(),
-                    value: analysis.selectedProfile?.key ?? '',
-                    items: [
-                      const DropdownMenuItem(value: '', child: Text('Nobody')),
-                      for (final c in choices)
-                        DropdownMenuItem(
-                          value: c.key,
-                          child: Text(c.label, overflow: TextOverflow.ellipsis),
+            ),
+          Row(
+            children: [
+              Text('Profile', style: muted),
+              const SizedBox(width: 8),
+              Expanded(
+                child: DropdownButton<String>(
+                  key: const Key('profile-select'),
+                  isExpanded: true,
+                  isDense: true,
+                  underline: const SizedBox.shrink(),
+                  value: analysis.selectedProfile?.key ?? '',
+                  items: [
+                    const DropdownMenuItem(
+                      value: '',
+                      child: Text('Measurements only'),
+                    ),
+                    for (final c in choices)
+                      DropdownMenuItem(
+                        value: c.key,
+                        child: Text(c.label, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: analysis.running
+                      ? null
+                      : (k) => analysis.selectProfile(
+                          choices.where((c) => c.key == k).firstOrNull,
                         ),
-                    ],
-                    onChanged: analysis.running
-                        ? null
-                        : (k) => analysis.selectProfile(
-                            choices.where((c) => c.key == k).firstOrNull,
-                          ),
-                  ),
                 ),
-              ],
+              ),
+            ],
+          ),
+          if (analysis.missingProfileKey != null)
+            Text(
+              'Saved profile ${analysis.missingProfileKey} is unavailable. Choose another explicitly; video review still works.',
+              style: muted,
             ),
           if (error != null)
             Text(
@@ -110,24 +117,45 @@ class _ProfileSelector extends StatelessWidget {
 
 /// Analysis output for the clip on the active stage: the style comparison
 /// (Phase 5) when a profile is selected, then the raw measurements.
-class AnalysisPanel extends StatelessWidget {
-  const AnalysisPanel({super.key, required this.analysis, required this.pack});
+class AnalysisPanel extends StatefulWidget {
+  const AnalysisPanel({
+    super.key,
+    required this.analysis,
+    required this.pack,
+    this.contextual = false,
+    this.onSeek,
+    this.onClose,
+  });
 
   final AnalysisController analysis;
   final PackInfo pack;
+  final bool contextual;
+  final ValueChanged<Duration>? onSeek;
+  final VoidCallback? onClose;
+
+  @override
+  State<AnalysisPanel> createState() => _AnalysisPanelState();
+}
+
+class _AnalysisPanelState extends State<AnalysisPanel> {
+  bool _details = false;
+  String? _evidenceSource;
 
   @override
   Widget build(BuildContext context) {
+    final analysis = widget.analysis, pack = widget.pack;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final ws = analysis.workspace;
     final clip = ws.clipOn(ws.activeStage);
-    final stage = ws.activeStage == Stage.a ? 'A' : 'B';
+    final stage = stageName(ws.activeStage);
     final result = analysis.result;
+    final details =
+        !widget.contextual || (_details && _evidenceSource == clip?.clipId);
 
     final Widget body;
     if (clip == null) {
-      body = _Message(
+      body = const _Message(
         icon: Icons.movie_outlined,
         title: 'No clip on this stage',
         text: 'Add a clip, then tap Analyze.',
@@ -135,21 +163,31 @@ class AnalysisPanel extends StatelessWidget {
     } else if (analysis.running) {
       body = const _Running();
     } else if (result == null) {
-      body = _Message(
+      body = const _Message(
         icon: Icons.insights,
         title: 'Not analyzed yet',
         text: 'Tap Analyze to measure this clip.',
       );
     } else {
       body = switch (result) {
-        AnalysisSuccess(:final vector) => _Metrics(
-          vector: vector,
-          pack: pack,
-          fps: analysis.fps,
-          comparison: analysis.comparison,
-          profileLabel: analysis.selectedProfile?.label,
-          focus: analysis.analysis?.focus,
-        ),
+        AnalysisSuccess(:final vector) =>
+          details
+              ? _Metrics(
+                  vector: vector,
+                  pack: pack,
+                  fps: analysis.fps,
+                  comparison: analysis.comparison,
+                  profileLabel: analysis.selectedProfile?.label,
+                  focus: analysis.analysis?.focus,
+                )
+              : _Observation(
+                  vector: vector,
+                  pack: pack,
+                  fps: analysis.fps,
+                  current: ws.player(ws.activeStage).position,
+                  representative: (analysis.analysis?.usableStrokes ?? 0) > 1,
+                  onSeek: widget.onSeek,
+                ),
         AnalysisFailure(:final error) => _Failure(error: error),
       };
     }
@@ -157,13 +195,11 @@ class AnalysisPanel extends StatelessWidget {
     return Material(
       key: const Key('analysis-panel'),
       color: scheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(12),
-      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 4, 4),
+            padding: const EdgeInsets.fromLTRB(12, 0, 2, 0),
             child: Row(
               children: [
                 Expanded(
@@ -175,6 +211,7 @@ class AnalysisPanel extends StatelessWidget {
                         Text(
                           '$stage · ${clip.displayName}',
                           overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -182,37 +219,173 @@ class AnalysisPanel extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (result != null && !analysis.running)
+                if (clip != null && !analysis.running)
                   IconButton(
                     key: const Key('analysis-rerun'),
-                    tooltip: 'Analyze again',
+                    tooltip: result == null ? 'Analyze' : 'Analyze again',
                     onPressed: analysis.analyze,
                     icon: const Icon(Icons.refresh),
                   ),
                 IconButton(
                   key: const Key('analysis-close'),
-                  tooltip: 'Close',
-                  onPressed: analysis.closePanel,
+                  tooltip: 'Close analysis',
+                  onPressed: widget.onClose ?? analysis.closePanel,
                   icon: const Icon(Icons.close),
                 ),
               ],
             ),
           ),
-          if (clip != null) _ProfileSelector(analysis: analysis),
-          if (clip != null &&
-              analysis.athletes != null &&
-              !analysis.running &&
-              result != null)
-            _AthleteBar(analysis: analysis, clipId: clip.clipId),
-          if (analysis.analysis case final a?
-              when !analysis.running && suggestHigherFrameRate(a, analysis.fps))
-            _FilmingTip(measured: a.usableStrokes, found: a.strokes),
-          const Divider(height: 1),
           Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 150),
-              child: body,
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                if (widget.contextual && clip != null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const Key('analysis-evidence'),
+                      onPressed: () => setState(() {
+                        _details = !details;
+                        _evidenceSource = clip.clipId;
+                      }),
+                      icon: Icon(
+                        details ? Icons.expand_less : Icons.expand_more,
+                      ),
+                      label: Text(
+                        details
+                            ? 'Back to observation'
+                            : 'Evidence and settings',
+                      ),
+                    ),
+                  ),
+                if (details && clip != null)
+                  _ProfileSelector(analysis: analysis),
+                if (clip != null &&
+                    analysis.athletes != null &&
+                    !analysis.running &&
+                    result != null)
+                  _AthleteBar(analysis: analysis, clipId: clip.clipId),
+                if (details)
+                  if (analysis.analysis case final a?
+                      when !analysis.running &&
+                          suggestHigherFrameRate(a, analysis.fps))
+                    _FilmingTip(measured: a.usableStrokes, found: a.strokes),
+                const Divider(height: 1),
+                body,
+              ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Observation extends StatefulWidget {
+  const _Observation({
+    required this.vector,
+    required this.pack,
+    required this.fps,
+    required this.current,
+    required this.representative,
+    this.onSeek,
+  });
+
+  final MetricVector vector;
+  final PackInfo pack;
+  final double fps;
+  final Duration current;
+  final bool representative;
+  final ValueChanged<Duration>? onSeek;
+
+  @override
+  State<_Observation> createState() => _ObservationState();
+}
+
+class _ObservationState extends State<_Observation> {
+  String? _phaseId;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectMoment();
+  }
+
+  @override
+  void didUpdateWidget(_Observation oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.vector != widget.vector) _selectMoment();
+  }
+
+  void _selectMoment() {
+    _phaseId = null;
+    var nearest = double.infinity;
+    final frame = widget.current.inMicroseconds * widget.fps / 1000000;
+    for (final phase in widget.vector.phases.entries) {
+      final span = phase.value;
+      final distance = (frame - frame.clamp(span.startFrame, span.endFrame))
+          .abs();
+      if (distance < nearest) {
+        nearest = distance;
+        _phaseId = phase.key;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final phase = widget.vector.phases[_phaseId];
+    if (phase == null) {
+      return const Padding(
+        padding: EdgeInsets.all(12),
+        child: Text('No timed observation is available for this clip.'),
+      );
+    }
+    final start = Duration(
+      milliseconds: (phase.startFrame * 1000 / widget.fps).round(),
+    );
+    final end = Duration(
+      milliseconds: (phase.endFrame * 1000 / widget.fps).round(),
+    );
+    return Padding(
+      key: const Key('analysis-observation'),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.pack.phaseLabel(_phaseId!),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          Text(
+            '${formatTime(start)} – ${formatTime(end)}'
+            '${widget.representative ? ' · Representative stroke' : ''}',
+          ),
+          if (widget.onSeek != null)
+            TextButton.icon(
+              key: const Key('analysis-jump-to-moment'),
+              onPressed: () => widget.onSeek!(start),
+              icon: const Icon(Icons.play_circle_outline),
+              label: const Text('Go to this moment'),
+            ),
+          ExpansionTile(
+            key: const Key('observation-evidence'),
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Timing evidence'),
+            children: [
+              ListTile(
+                title: Text('Frames ${phase.startFrame}–${phase.endFrame}'),
+                subtitle: Text(
+                  'Phase detection confidence ${(phase.confidence * 100).round()}%',
+                ),
+              ),
+              if (widget.representative)
+                const ListTile(
+                  subtitle: Text(
+                    'Timing comes from one representative stroke. Clip measurements summarize the usable strokes.',
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -377,14 +550,13 @@ class _Running extends StatelessWidget {
       key: const Key('analysis-running'),
       children: [
         LinearProgressIndicator(value: p),
-        Expanded(
-          child: Center(
-            child: Text(
-              p == null
-                  ? 'Analyzing…'
-                  : 'Tracking the body… ${(p * 100).round()}%',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            p == null
+                ? 'Analyzing…'
+                : 'Tracking the body… ${(p * 100).round()}%',
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),
       ],
@@ -437,6 +609,8 @@ class _Failure extends StatelessWidget {
     final scheme = theme.colorScheme;
     return ListView(
       key: const Key('analysis-error'),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       children: [
         Row(
@@ -526,6 +700,8 @@ class _Metrics extends StatelessWidget {
 
     return ListView(
       key: const Key('analysis-metrics'),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: 16),
       children: [
         if (comparison case final c?)
@@ -692,7 +868,7 @@ class _Comparison extends StatelessWidget {
               Text(
                 '${(result.overallScore * 100).round()}%',
                 key: const Key('overall-score'),
-                style: theme.textTheme.displaySmall?.copyWith(
+                style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                   fontFeatures: _tabular,
                 ),

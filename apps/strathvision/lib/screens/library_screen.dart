@@ -300,6 +300,7 @@ class LibraryScreen extends StatelessWidget {
           db: db,
           project: project,
           pack: pack,
+          availablePacks: packs,
           pickClip: pickClip,
           playerFactory: playerFactory,
           analysisRunner: analysisRunner,
@@ -374,7 +375,7 @@ class LibraryScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Library'),
+        title: const Text('Profiles & tools'),
         actions: [
           _eventPicker(context, pack),
           if (Platform.isLinux || Platform.isMacOS || Platform.isWindows)
@@ -660,7 +661,8 @@ typedef WorkbenchFactory = Future<WorkbenchController> Function(
 );
 
 /// Production workbench: reads the package, probes and analyzes clips off
-/// the UI isolate, compiles with Claude when ANTHROPIC_API_KEY is set, and
+/// the UI isolate, compiles with Claude (ANTHROPIC_API_KEY, else a signed-in
+/// Claude Code CLI), and
 /// stores each saved version under app support.
 WorkbenchFactory defaultWorkbench(AppDatabase db) => (row, pack) async {
   final bundle = await readProfileBundle(row.sourcePath);
@@ -673,7 +675,9 @@ WorkbenchFactory defaultWorkbench(AppDatabase db) => (row, pack) async {
       load: reviewedTrainingTrack(db),
     ),
     fingerprint: sourceHash,
-    compiler: ClaudeAdapterCompiler.fromEnvironment(),
+    compiler:
+        ClaudeAdapterCompiler.fromEnvironment() ??
+        await ClaudeCodeAdapterCompiler.detect(),
     write: (Profile profile, patches, adapters) async {
       final support = await getApplicationSupportDirectory();
       final path = await storeNewProfileVersion(
@@ -706,9 +710,12 @@ CarneFactory defaultCarne(AppDatabase db) => (row, pack, wb) async {
     analyze: isolateStrokeAnalyzer(pack.analysisPack, athletes: athletes),
     athletes: athletes,
     analysisMetadata: carneAnalysisMetadata(),
-    marks: (path) async => db.marksForPath(path,
-        packId: pack.analysisPack.packId, eventId: pack.analysisPack.eventId,
-        sourceSha256: await sourceHash(path)),
+    marks: (path) async => db.marksForPath(
+      path,
+      packId: pack.analysisPack.packId,
+      eventId: pack.analysisPack.eventId,
+      sourceSha256: await sourceHash(path),
+    ),
     phaseLabel: pack.phaseLabel,
     metricLabel: pack.metricLabel,
     write: (Profile profile, patches, adapters, research) async {

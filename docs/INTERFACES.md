@@ -301,6 +301,7 @@ Per metric (optional): `"weight": 1.0` is the pack default weight for style matc
 | Detector did not return every pack phase | `PHASE_DETECTION_FAILED` (`details.missing_phases`) |
 | Mean pose confidence below `min_pose_confidence` | `LOW_POSE_CONFIDENCE` |
 | Invalid pack section, or the engine produced an invalid Metric Vector | `SCHEMA_MISMATCH` |
+| The local video is unavailable, or native setup/inference throws before a result is produced | `ANALYSIS_UNAVAILABLE`; the panel retains the failure and offers retry, without showing stale measurements |
 
 ## Comparison Result
 
@@ -412,7 +413,7 @@ The dual-video workspace must support these operations as first-class:
 - Annotate on active stage
 - Red/green mark on selected attribute for current stroke
 
-Sync state, annotations, and marks must be persistable inside a Project.
+Sync state, annotations, and marks must be persistable inside a Project. Guided alignment uses the existing sync operation. Linked looping, per-source framing and visual annotation geometry follow the [footage-first persistence and clocks contract](UI_REDESIGN_CONTRACT.md#footage-first-persistence-and-clocks).
 
 ## Project
 
@@ -430,6 +431,7 @@ Sync state, annotations, and marks must be persistable inside a Project.
     }
   ],
   "annotations": [],
+  "visual_annotations": [],
   "linked_profile_ids": [],
   "marks": [],
   "workspace": {
@@ -444,7 +446,7 @@ Sync state, annotations, and marks must be persistable inside a Project.
 
 ### Project entries
 
-`clips[]`: video files are referenced by local path only. They never leave the device.
+`clips[]`: video files are referenced by local path only. They never leave the device. Newly selected iOS Photos picker exports are copied into private application-support storage before their paths are saved; temporary cleanup must not remove saved footage. Other platforms, including desktop, keep original video references in place. A failed copy does not create a project clip or delete the source. The private database stores owned iOS `imported_clips/` and `profiles/` references relative to Application Support and resolves them on read; legacy absolute references to those same owned folders are rebased after container relocation. Domain/export Project objects continue exposing ordinary local paths. External paths and lost temporary exports are not guessed or reconstructed. Saved playhead positions may reset if the source revision cannot be verified after an update.
 
 ```json
 {
@@ -463,7 +465,7 @@ Sync state, annotations, and marks must be persistable inside a Project.
 
 The person chosen is the detected person whose box contains the point on that frame (the smallest such box, otherwise the nearest). Tracking is deterministic, so the same entry always selects the same person.
 
-`sync_relationships[]`: `offset_ms = position_b_ms - position_a_ms` at the moment Set Sync Point is pressed. Locked playback keeps `position_b = position_a + offset_ms`. At most one relationship exists per (clip_a_id, clip_b_id) pair. Setting it again replaces the old one, and Clear Sync removes it.
+`sync_relationships[]`: `offset_ms = position_b_ms - position_a_ms` using the decoder-confirmed positions when the reviewer chooses **Link here**. Locked playback keeps `position_b = position_a + offset_ms`. At most one relationship exists per (clip_a_id, clip_b_id) pair. Setting it again replaces the old one, and Clear Sync removes it.
 
 `marks[]`: red/green per attribute on the current stroke. Until stroke segmentation exists (Phase 3+), a mark is anchored to the clip timestamp and `stroke_index` is null.
 
@@ -480,7 +482,7 @@ The person chosen is the detected person whose box contains the point on that fr
 }
 ```
 
-`annotations[]`: a note on the active stage at its current position.
+`annotations[]`: text notes on the active source at its current position.
 
 ```json
 {
@@ -492,7 +494,32 @@ The person chosen is the detected person whose box contains the point on that fr
 }
 ```
 
+`visual_annotations[]` (optional): frame-bound lines, arrows and angles. See the additive [geometry contract](UI_REDESIGN_CONTRACT.md#footage-first-persistence-and-clocks).
+
 `workspace`: which clip is on each stage, plus view state, so a reopened project restores the same pair and its sync.
+
+## Optional desktop voice review (`local_voice_note/1`)
+
+CARNE ASADA preserves a content-addressed local audio copy before transcription.
+Transcription is an explicit, cancellable local operation with a pinned optional
+runtime/model; it never uploads audio. Missing tools leave ordinary review usable.
+The app integration supports Linux and Windows. The macOS sandbox cannot launch
+the separately installed tool, so app setup/transcription fails closed there
+until a bundled, signed helper is implemented; macOS CLI tests are separate.
+Machine text is a draft, not a mark or a command. A reviewer must edit/confirm it
+and choose the source SHA-256, current pack/event, one measured stroke and its
+half-open time interval, attribute, red/green label, and author name/role before
+it can enter the existing bounded learning loop. Recognition never infers these
+fields. Acceptance rechecks source/audio identity and is idempotent. Changing
+competitor selection invalidates earlier voice bindings for that source.
+
+Local records retain original machine text, reviewed text, runtime/model identity,
+audio hash/path, status, and the accepted binding/time. Records and audio survive
+transcription failures and remain local; experiment exports include their audit
+metadata/text, not audio bytes. Profile-only exports exclude voice records. Audio
+is currently supported for transcription as 16 kHz mono PCM16 WAV, at most ten
+minutes; other formats are retained with an actionable unsupported-input result.
+See [voice setup and verification](VOICE_NOTES.md).
 
 ## Quality Gates (profile builder)
 
@@ -520,7 +547,7 @@ All analysis operations return either a success payload matching the schemas abo
 
 ```json
 {
-  "error_code": "INSUFFICIENT_CLIPS | LOW_POSE_CONFIDENCE | PHASE_DETECTION_FAILED | SCHEMA_MISMATCH | PROFILE_NOT_READY | PATCH_REJECTED | ADAPTER_COMPILE_FAILED",
+  "error_code": "INSUFFICIENT_CLIPS | LOW_POSE_CONFIDENCE | PHASE_DETECTION_FAILED | SCHEMA_MISMATCH | PROFILE_NOT_READY | PATCH_REJECTED | ADAPTER_COMPILE_FAILED | ANALYSIS_UNAVAILABLE",
   "message": "string",
   "details": {}
 }

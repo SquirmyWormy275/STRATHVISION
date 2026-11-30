@@ -71,6 +71,8 @@ See docs/CARNE_ASADA.md for full specification.
 - Attribute chips come from the active pack. Before Phase 6, a neutral placeholder pack supplies the list. No domain words appear in app code.
 - Undo is one tap and covers marks, annotations, sync changes, and clip loads within the open session.
 
+The [footage-first review contract](UI_REDESIGN_CONTRACT.md#footage-first-review-interactions) governs workspace layout, reveal behavior, guided alignment, loops, framing, drawings and contextual review. Persist the observed alignment through the existing sync relationship. Review drawings are annotations and do not feed reinforcement. Narrated recording is outside this change.
+
 ## Phase 3 Analysis Runtime Decisions
 
 - The analysis runtime is a pure-Dart package, `packages/analysis_engine`, shared by the phone and the workbench. It holds the INTERFACES.md contracts and validators, the pipeline stage interfaces (pose estimator, implement tracker, phase detector), generic metric extraction, the 64-wide feature vector, and specialist heads.
@@ -147,7 +149,9 @@ See docs/CARNE_ASADA.md for full specification.
   - The compiler is Claude through the Messages API, using model `claude-opus-5-5`.
   - Dart has no official SDK, so the call is raw HTTP with `anthropic-version: 2026-10-21`.
   - The request uses structured output (`output_config.format` `json_schema`, with input names and outputs restricted by enum) and server-side fallbacks (`fallbacks: "default"`).
-  - The API key comes from `ANTHROPIC_API_KEY` on the workbench computer. Without it, Compile is disabled and the screen says why.
+  - The API key comes from `ANTHROPIC_API_KEY` on the workbench computer.
+  - **Amended 2026-11-11 (owner-authorized):** without an API key, the workbench uses a signed-in Claude Code CLI instead (`claude -p --output-format json --json-schema <same schema> --tools ""`, model `claude-opus-5-5`). It sends the same prompt and schema, is validated the same way, and the `.paw` records `compiled_by: claude-code:<model>`. This lets a Claude subscription compile without a separate API credential. The API key path takes precedence when set.
+  - With neither available, Compile is disabled and the screen says why.
   - Each compile is validated against the spec's examples, with up to 3 attempts. Each retry sends the mismatches back.
   - The resulting `.paw` is a logistic model run locally on the phone and desktop. Inference never calls an LLM.
 - **Adapters at inference.** When the selected profile's package has adapters:
@@ -185,7 +189,7 @@ See docs/CARNE_ASADA.md for full specification.
 - **Ingestion.**
   - Videos are probed, split into strokes, and analyzed per stroke. Red/green marks come from any project that has the same clip file, bound to the stroke containing each mark's time.
   - Text notes understand `priority: <attribute>` and `ignore this clip`.
-  - Voice notes are saved, but spoken labels need a local transcriber. None is chosen yet (see Blockers).
+  - Voice notes use optional local whisper.cpp v1.9.6 with the pinned multilingual base model (MIT). Audio is preserved locally. Transcription produces an editable draft; only explicit source/stroke/event/author/attribute/red-green review can create feedback. Text never executes note commands. See [VOICE_NOTES.md](VOICE_NOTES.md) for setup, limits and platform evidence.
   - A dropped package for the same event merges its coach strokes into the hull and the held-out set ("Added N coach strokes from <coach> · vN to the coach hull."). Packages for another event are ignored.
 - **Undo and save.**
   - Undo removes the last accepted edit and restores its metric exactly.
@@ -300,9 +304,11 @@ Research accuracy follow-up: image-space axe observations and source-disjoint ge
 ## Distribution
 
 - Android: APK/AAB sideload for testing.
-- iOS: ad-hoc provisioning (UDIDs, signed IPA + profile). 100-device cap.
+- iOS: TestFlight through an explicitly requested GitHub-hosted macOS build (owner-authorized, 2026-11-23). The manual `builds` workflow can sign and upload only after its eight existing validation/build jobs pass for the same source commit. Apple enrollment, agreements and initial API access remain account-owner steps. Private signing material belongs in the restricted `testflight` GitHub environment, never the repository or app. Upload does not submit an App Store release, invite testers or claim device acceptance. Ad hoc provisioning remains an alternative for registered devices.
 - Desktop (Windows/macOS/Linux): zip of Flutter build.
 - Packages are ordinary files.
+- Cloud CI and Apple beta distribution do not change the local-first runtime or authorize uploading user footage. Physical iPhone acceptance and independent coaching validation remain separate gates.
+- **iPhone analysis repair (2026-11-24):** the signed 1.63.1 executable had lost its dynamic `OrtGetApiBase` export during deployment stripping, despite passing a pre-archive symbol check and debug simulator model smoke. Preserve external symbols with `STRIP_STYLE=non-global`; verify the reachable Mach-O export table in deployment archives and the final signed IPA before upload. The simulator check additionally drives the production decoder and analysis screen with licensed real footage. Runtime failures remain visible in the analysis panel with retry; unavailable videos are rejected before inference. These checks establish startup and integration behavior, not coaching accuracy. [Binary evidence](verification/iphone-analysis-20261124.json).
 
 ## Edge Cases
 

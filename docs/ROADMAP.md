@@ -10,10 +10,11 @@ The audit implementation is a correctness and delivery baseline. It does not tur
 | P1 | Confidence-aware explanations | Versioned `confidence-v1` ranking with deterministic ties; low confidence labeled; historical overall score unchanged |
 | P1 | Reproducible delivery | PR checks, Python research suite, Dart/Flutter coverage artifacts, native Linux decoder/pose smoke, five platform builds |
 | P1 | Public repository and handoff | Current README and learning path; preserve research failures; reconcile main/implementation; explicitly scoped handoff commits |
+| P1 — implemented, local checks | Footage-first workspace | Fixed vertical stack, floating controls, guided alignment, linked loops, source-bound drawings and contextual review. [Layout and native evidence](VALIDATION.md#footage-first-workspace-november-2026) |
 | P1 — open | [Physical-device acceptance #2](https://github.com/SquirmyWormy275/STRATHVISION/issues/2) | Actual Windows/macOS/Android/iPhone review, persistence and offline package transfer; Apple signing and devices required |
 | P1 — open | [Coach and independent-session evidence #3](https://github.com/SquirmyWormy275/STRATHVISION/issues/3) | Real labels, frozen session-disjoint holdout, contact/implement accuracy, controlled learning comparison, coach-approved packs/Springboard |
-| P2 — open | [Local transcription #4](https://github.com/SquirmyWormy275/STRATHVISION/issues/4) | Choose a local runtime/model, review transcripts before binding, verify real audio and recovery; currently absent |
-| P2 — open | [Live adapter compiler #5](https://github.com/SquirmyWormy275/STRATHVISION/issues/5) | Authorized credential, available provider/model, sanitized live compile evidence and offline package inference |
+| P2 — done 2026-11-24 | [Local transcription #4](https://github.com/SquirmyWormy275/STRATHVISION/issues/4) | Optional Linux/Windows transcription with pinned local runtime/model, explicit transcript/source/stroke/author review, cancellation and recovery. Real speech passes the adapter on Linux/Windows/Intel macOS; the Linux review UI is verified. The macOS app requires a future signed bundled helper. [Setup and evidence](VOICE_NOTES.md) |
+| P2 — done 2026-11-11 | [Live adapter compiler #5](https://github.com/SquirmyWormy275/STRATHVISION/issues/5) | Live compile via signed-in Claude Code CLI (no API key), both specs pass all examples, offline `.paw` reload verified; see VALIDATION.md. API-key HTTP path remains fixture-tested only |
 
 ## Research promotion sequence
 

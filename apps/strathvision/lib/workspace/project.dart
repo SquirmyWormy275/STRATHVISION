@@ -1,6 +1,8 @@
 // Project model matching docs/INTERFACES.md "Project". Immutable value types;
 // toJson/fromJson round-trip the contract exactly.
 
+import 'review_geometry.dart';
+
 String _iso(DateTime t) => t.toUtc().toIso8601String();
 DateTime _date(Object? v) => DateTime.parse(v as String);
 
@@ -226,6 +228,7 @@ class Project {
     this.clips = const [],
     this.syncRelationships = const [],
     this.annotations = const [],
+    this.visualAnnotations = const [],
     this.linkedProfileIds = const [],
     this.marks = const [],
     this.workspace = const WorkspaceState(),
@@ -236,6 +239,7 @@ class Project {
   final List<Clip> clips;
   final List<SyncRelationship> syncRelationships;
   final List<Annotation> annotations;
+  final List<VisualAnnotation> visualAnnotations;
   final List<String> linkedProfileIds;
   final List<Mark> marks;
   final WorkspaceState workspace;
@@ -253,6 +257,7 @@ class Project {
     List<Clip>? clips,
     List<SyncRelationship>? syncRelationships,
     List<Annotation>? annotations,
+    List<VisualAnnotation>? visualAnnotations,
     List<String>? linkedProfileIds,
     List<Mark>? marks,
     WorkspaceState? workspace,
@@ -262,6 +267,7 @@ class Project {
     clips: clips ?? this.clips,
     syncRelationships: syncRelationships ?? this.syncRelationships,
     annotations: annotations ?? this.annotations,
+    visualAnnotations: visualAnnotations ?? this.visualAnnotations,
     linkedProfileIds: linkedProfileIds ?? this.linkedProfileIds,
     marks: marks ?? this.marks,
     workspace: workspace ?? this.workspace,
@@ -273,6 +279,8 @@ class Project {
     'clips': [for (final c in clips) c.toJson()],
     'sync_relationships': [for (final s in syncRelationships) s.toJson()],
     'annotations': [for (final a in annotations) a.toJson()],
+    if (visualAnnotations.isNotEmpty)
+      'visual_annotations': [for (final a in visualAnnotations) a.toJson()],
     'linked_profile_ids': linkedProfileIds,
     'marks': [for (final m in marks) m.toJson()],
     'workspace': workspace.toJson(),
@@ -291,6 +299,10 @@ class Project {
       ],
       annotations: [
         for (final a in list('annotations')) Annotation.fromJson(a),
+      ],
+      visualAnnotations: [
+        if (j['visual_annotations'] case final List items)
+          for (final value in items) ?VisualAnnotation.fromJson(value),
       ],
       linkedProfileIds: ((j['linked_profile_ids'] as List?) ?? const [])
           .cast<String>(),

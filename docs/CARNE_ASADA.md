@@ -63,3 +63,5 @@ After working desktop build: upload all race and training footage of Matthew Gur
 - Unbounded edits.
 - Replacing the specialist-net harness or compile-once adapters.
 - Being required for any athlete-facing feature.
+
+Visual line, arrow and angle annotations belong to the [review workspace](UI_REDESIGN_CONTRACT.md#footage-first-persistence-and-clocks). Only explicitly saved and provenance-bound coaching grades enter the existing feedback flow.

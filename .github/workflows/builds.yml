@@ -1,32 +1,35 @@
-# Test builds for every locked distribution path (docs/DISTRIBUTION.md):
-# Android APK, desktop zips (Linux, Windows, macOS), and an unsigned iOS
-# build that is signed ad hoc on a Mac. Artifacts attach to each run.
+# Test distribution only: compilation is not physical-device or coaching acceptance.
 name: builds
-
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main, implementation]
   workflow_dispatch:
-
+    inputs:
+      upload_testflight:
+        description: 'After all checks pass, sign and upload the iOS beta to App Store Connect'
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
-
 concurrency:
-  group: builds-${{ github.workflow }}-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
-
+  group: builds-${{ github.workflow }}-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name == 'workflow_dispatch' && inputs.upload_testflight && 'testflight' || 'checks' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' || !inputs.upload_testflight }}
 env:
   FLUTTER_VERSION: '3.47.9'
-
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Provision pinned offline UI fonts
+        run: python scripts/fetch_ui_fonts.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true }
+        with: {channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true}
       - name: Engine tests
         working-directory: packages/analysis_engine
         run: |
@@ -45,7 +48,6 @@ jobs:
           path: |
             packages/analysis_engine/coverage/lcov.info
             apps/strathvision/coverage/lcov.info
-
   research:
     runs-on: ubuntu-latest
     steps:
@@ -62,8 +64,6 @@ jobs:
         run: |
           python -m unittest discover -s scripts/tests -v
           python scripts/check_links.py
-
-
   training:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -80,27 +80,25 @@ jobs:
         run: |
           python tools/carne_asada/check_training_env.py --device cpu
           python -m pytest -q tools/carne_asada
-
   android:
     needs: [test, research, training]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with: {distribution: temurin, java-version: '17'}
+      - name: Provision pinned offline UI fonts
+        run: python scripts/fetch_ui_fonts.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true }
+        with: {channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true}
       - working-directory: apps/strathvision
         run: flutter build apk --release
       - uses: actions/upload-artifact@v4
-        with:
-          name: strathvision-android-apk
-          path: apps/strathvision/build/app/outputs/flutter-apk/app-release.apk
-
+        with: {name: strathvision-android-apk, path: apps/strathvision/build/app/outputs/flutter-apk/app-release.apk}
   linux:
     needs: [test, research, training]
-    # Fixed native GTK/libmpv baseline; latest moved to Ubuntu 26.04, where
-    # headless decoder/pose runs intermittently stalled without an assertion.
     runs-on: ubuntu-24.04
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
@@ -109,15 +107,17 @@ jobs:
       - name: System libraries
         timeout-minutes: 8
         run: |
-          # The hosted Azure mirror stalled at ~35 KB/s during validation.
-          # Keep signed Ubuntu packages, but use the primary HTTPS archive.
           if [ -f /etc/apt/apt-mirrors.txt ]; then
             printf '%s\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee /etc/apt/apt-mirrors.txt
           fi
           sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
           sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install --no-install-recommends -y clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev xvfb xauth
+      - name: Provision pinned offline UI fonts
+        run: python scripts/fetch_ui_fonts.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true }
+        with: {channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true}
       - name: Real Linux decoder
         timeout-minutes: 10
         working-directory: apps/strathvision
@@ -129,54 +129,130 @@ jobs:
       - name: Full Linux desktop workflow
         timeout-minutes: 15
         working-directory: apps/strathvision
-        run: xvfb-run -a flutter test integration_test/app_e2e_test.dart -d linux --reporter expanded --dart-define=CLIP_DIR="$PWD/integration_test/assets"
+        run: xvfb-run -a flutter test integration_test/app_e2e_test.dart -d linux --reporter expanded --dart-define=CLIP_DIR="$PWD/integration_test/assets" --dart-define=SHOTS="$PWD/build/ui-native-shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-linux-review-screenshots
+          path: apps/strathvision/build/ui-native-shots/
+          if-no-files-found: ignore
+          retention-days: 14
       - working-directory: apps/strathvision
         run: |
           flutter build linux --release
           cd build/linux/x64/release/bundle && zip -r ../../../../../strathvision-linux-x64.zip .
       - uses: actions/upload-artifact@v4
-        with: { name: strathvision-linux-x64, path: apps/strathvision/strathvision-linux-x64.zip }
-
+        with: {name: strathvision-linux-x64, path: apps/strathvision/strathvision-linux-x64.zip}
   windows:
     needs: [test, research, training]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Provision pinned offline UI fonts
+        run: python scripts/fetch_ui_fonts.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true }
+        with: {channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true}
       - working-directory: apps/strathvision
         shell: pwsh
         run: |
           flutter build windows --release
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath strathvision-windows-x64.zip
       - uses: actions/upload-artifact@v4
-        with: { name: strathvision-windows-x64, path: apps/strathvision/strathvision-windows-x64.zip }
-
+        with: {name: strathvision-windows-x64, path: apps/strathvision/strathvision-windows-x64.zip}
   macos:
     needs: [test, research, training]
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
+      - name: Provision pinned offline UI fonts
+        run: python scripts/fetch_ui_fonts.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true }
+        with: {channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true}
       - working-directory: apps/strathvision
         run: |
           flutter build macos --release
           ditto -c -k --keepParent build/macos/Build/Products/Release/strathvision.app strathvision-macos.zip
       - uses: actions/upload-artifact@v4
-        with: { name: strathvision-macos, path: apps/strathvision/strathvision-macos.zip }
-
+        with: {name: strathvision-macos, path: apps/strathvision/strathvision-macos.zip}
   ios:
     needs: [test, research, training]
-    runs-on: macos-15-intel
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
+      - name: Select an App Store supported Xcode
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_27.2.app/Contents/Developer
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - name: Provision pinned offline UI fonts
+        run: python scripts/fetch_ui_fonts.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true }
-      - name: Unsigned build (sign ad hoc on a Mac, see docs/DISTRIBUTION.md)
+        with: {channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true}
+      - name: Unsigned archive and runtime export verification
         working-directory: apps/strathvision
         run: |
-          flutter build ios --release --no-codesign
-          ditto -c -k --keepParent build/ios/iphoneos/Runner.app strathvision-ios-unsigned.zip
+          flutter build ipa --release --no-codesign
+          python ../../scripts/verify_ios_ffi.py build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
+          ditto -c -k --keepParent build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app strathvision-ios-unsigned.zip
+      - name: Native models and video analysis on iOS Simulator
+        # The standard Apple silicon host builds the debug app and boots iOS.
+        # The previous Intel run already took 19 minutes; keep a bounded budget
+        # that also accommodates the Xcode 27 simulator build.
+        timeout-minutes: 40
+        run: bash scripts/test_ios_runtime.sh
       - uses: actions/upload-artifact@v4
-        with: { name: strathvision-ios-unsigned, path: apps/strathvision/strathvision-ios-unsigned.zip }
+        with: {name: strathvision-ios-unsigned, path: apps/strathvision/strathvision-ios-unsigned.zip}
+  testflight:
+    if: github.event_name == 'workflow_dispatch' && inputs.upload_testflight && github.ref == 'refs/heads/implementation'
+    needs: [test, research, training, android, linux, windows, macos, ios]
+    runs-on: xcode-27
+    timeout-minutes: 60
+    environment: testflight
+    concurrency:
+      group: strathvision-testflight-upload
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Select an App Store supported Xcode
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_27.2.app/Contents/Developer
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install pinned Apple build tools
+        run: python -m pip install -r scripts/apple-requirements.txt
+      - name: Provision pinned offline UI fonts
+        run: python scripts/fetch_ui_fonts.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true}
+      - name: Sign, verify and upload the iOS beta
+        env:
+          IOS_BUNDLE_ID: com.strathvision.strathvision
+          IOS_TEAM_ID: ${{ vars.IOS_TEAM_ID }}
+          APP_STORE_ID: ${{ vars.APP_STORE_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+        run: bash scripts/upload_testflight.sh
+      - name: Retain the signed package and upload record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strathvision-testflight-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            apps/strathvision/build/ios/ipa/*.ipa
+            apps/strathvision/build/ios/ipa/testflight-manifest.json
+            apps/strathvision/build/ios/ipa/ffi-exports.json
+          if-no-files-found: ignore
+          retention-days: 14

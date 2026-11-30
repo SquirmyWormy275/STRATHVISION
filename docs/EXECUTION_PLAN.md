@@ -72,6 +72,10 @@ If a requirement is ambiguous, stop and ask rather than inventing behavior.
 - Cloud upload of videos.
 - Specialist nets or CARNE ASADA.
 
+### Footage-first workspace revision
+
+Complete the fixed stack, floating controls, watch mode, linked timeline and guided alignment together. Follow with loops and framing, then visual drawing and contextual observations. Use the [review acceptance matrix](UI_REDESIGN_CONTRACT.md#footage-first-acceptance) to verify each step and retain the existing device acceptance gates. Contextual observations use the analysis runtime already delivered in later phases.
+
 ## Phase 3 — Analysis Runtime Skeleton
 
 **Goal**: Clean interface from Flutter to an analysis backend that can produce a Metric Vector from a clip (even if pose is stubbed).
