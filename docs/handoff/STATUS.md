@@ -3,11 +3,11 @@
 <!-- Machine-updated by scripts/handoff.sh. The fields between the markers are parsed; edit them by hand only if the script can't. -->
 <!-- STATE:BEGIN -->
 owner: codex
-heartbeat: 2026-12-17T17:47:24Z
+heartbeat: 2026-12-17T17:51:53Z
 branch: implementation
 phase: Footage-first review
 task: Local implementation and validation complete
-next: Observe hosted checks for PR 12 after publishing this head. Curator supplies reviewed session/identity records, independent coach supplies real labels and protocol review, device owner supplies actual acceptance observations; docs/RESEARCH_HANDOFF.md specifies each artifact.
+next: Push PR12 review branch, verify hosted checks for this head, and retain blocked human/device gates; docs/experiments/Portable-Inventory-20261217.md gives exact verification.
 owned_paths: docs/experiments/Portable-Inventory-20261217.md docs/experiments/evaluation/portable-inventory-20261217 docs/RESEARCH_HANDOFF.md docs/handoff/STATUS.md
 active_processes: none
 <!-- STATE:END -->
@@ -21,6 +21,8 @@ The audit repairs package containment/atomicity, feedback provenance, duplicate 
 ## Inventory-first workstream acceptance
 
 The mounted Seagate scan on 2026-11-06 verified 438 video files / 436 unique payloads (62,500.223842 s), with all 468 path signatures unchanged. All 424 prior payloads remain; 12 are newly inventoried. The private provenance/split plan quarantines all 436 sources (424 conservatively opened, 12 unknown) pending reviewed recording/session evidence. See [dataset contracts](../DATASETS.md) and [results](../experiments/Inventory-20261106.md). PR #7 merged into main as dae099b on 2026-11-06; all eight jobs passed on tested head cd994ca (run 42247210828). No new representation training or CARNE learning evaluation was performed.
+
+The December 17 mounted Portable scan later matched all 468 paths/sizes, 438 video hashes and 436 unique sources against that archived inventory. A new private curator packet preserves the exact provenance, prior split, 424 opened/12 unknown exposure and 436 quarantined assignments. Its verifier reproduces the blocked intake; no real labels or device observations were added. See [the dated comparison](../experiments/Portable-Inventory-20261217.md). This does not verify excluded archive payloads or replace the historical checks.
 
 ## Release candidate, 2026-11-06
 
@@ -94,6 +96,7 @@ The table below preserves milestone evidence from its original dates. “Done”
 ## Log
 
 <!-- newest first; scripts/handoff.sh prepends entries below this line -->
+- 2026-12-17T17:51:53Z **codex** — Bound completed mounted-volume inventory to preserved lineage and prepared verified private curator handoff; all50 dataset tests pass → next: Push PR12 review branch, verify hosted checks for this head, and retain blocked human/device gates; docs/experiments/Portable-Inventory-20261217.md gives exact verification.
 - 2026-12-17T17:47:24Z **codex** — Claimed: Bind completed Portable inventory to preserved provenance and prepare private curator packet
 - 2026-12-17T16:52:53Z **codex** — Released: PR 12 scope fix and concrete human evidence handoff complete locally; 50 dataset tests pass; real research/device gates remain externally blocked → next: Observe hosted checks for PR 12 after publishing this head. Curator supplies reviewed session/identity records, independent coach supplies real labels and protocol review, device owner supplies actual acceptance observations; docs/RESEARCH_HANDOFF.md specifies each artifact.
 - 2026-12-17T16:52:42Z **codex** — Closed silent intake-scope reduction; 50 dataset tests pass; real packets remain unlabelled and exact human gate handoff is ready → next: Publish PR 12 branch update, await hosted checks through completion and report remaining curator/independent-coach/physical-device inputs. No detector promotion or new CARNE runs.

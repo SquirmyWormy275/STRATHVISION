@@ -1,0 +1,53 @@
+{
+  "completed_utc": "2026-12-17T17:47:01.942080+00:00",
+  "duplicate_video_files": 2,
+  "excluded_archive_paths": 9,
+  "excluded_download_intermediates": 21,
+  "exposure": {
+    "opened": 424,
+    "unknown": 12
+  },
+  "format": "portable-inventory-comparison/1",
+  "genuine_labels": 0,
+  "identity_reviewed_sources": 0,
+  "input_sha256": {
+    "archive-inventory.json": "8e0f15b97f9dc97562649990dbc422f2786cab72d950deb0d595fa0c6109603e",
+    "coach-feedback-empty.json": "5c651aa7de39521847816541579981fcf955937a42e65e5647689fc9d72db0bd",
+    "portable-inventory.json": "d7fa60863b6996352f507475d599d81eb7617f86f2201eea10b3c5dc0b714cfb",
+    "prior-split.json": "93b7e8aeedea8523f2daf6a7646fb97f23f2786cb3655fc208ba3f8e8db6ff5c",
+    "provenance-preserved.json": "3b380d1e0aa3558d00757742d52610acef6e290ec88af37e589d3becd582a6b9"
+  },
+  "intake_report_sha256": "9579561d87baf11a4efd0db704cff55238301161c4077eb5cf77b8256a04a81b",
+  "inventory_complete": true,
+  "limitations": [
+    "Distinct mounted volume: matching SHA-256 identifies bytes, not a new independent recording.",
+    "Archives and downloader intermediates are excluded by the inventory; no payload hash or extraction claim for them.",
+    "Header probes and full-file hashes do not establish frame-by-frame decode, labels, identity or session independence.",
+    "Prior opened/unknown exposure and frozen quarantine groups are unchanged.",
+    "No inference, new coach judgments, learning run or detector promotion was performed."
+  ],
+  "matching_relative_paths_and_sizes": 468,
+  "matching_states_and_dispositions": 468,
+  "matching_unique_source_sha256": 436,
+  "matching_video_file_sha256": 438,
+  "new_split_sha256": "0bd7c91203405c5b953732e18b9b28500e670ed319264c5c323729c2bb7b628b",
+  "packet_tasks": [
+    12,
+    12,
+    47
+  ],
+  "physical_device_acceptance": false,
+  "promotion_authorized": false,
+  "scan_errors": 0,
+  "session_reviewed_sources": 0,
+  "split_summary": {
+    "quarantine": 436,
+    "test": 0,
+    "train": 0,
+    "validation": 0
+  },
+  "started_utc": "2026-12-17T17:38:52.977569+00:00",
+  "unique_packet_sources": 47,
+  "unique_video_bytes": 53754657634,
+  "unique_video_duration_s": 62500.223842
+}

@@ -1,0 +1,43 @@
+{
+  "blockers": {
+    "no_usable_independent_labels": 1,
+    "quarantined_source_session": 436,
+    "real_evidence_not_attested": 1,
+    "sources_without_usable_independent_labels": 436,
+    "unresolved_athlete_or_event_identity": 436
+  },
+  "counts": {
+    "feedback_entries": 0,
+    "identity_reviewed_sources": 0,
+    "labelled_sessions": 0,
+    "labelled_sources": 0,
+    "source_splits": {
+      "quarantine": 436
+    },
+    "uncertain_labels": 0,
+    "usable_independent_labels": 0
+  },
+  "format": "research-evidence-report/1",
+  "inputs": {
+    "feedback_sha256": "5c651aa7de39521847816541579981fcf955937a42e65e5647689fc9d72db0bd",
+    "inventory_sha256": "d7fa60863b6996352f507475d599d81eb7617f86f2201eea10b3c5dc0b714cfb",
+    "plan_sha256": "0bd7c91203405c5b953732e18b9b28500e670ed319264c5c323729c2bb7b628b",
+    "prior_plan_sha256": [
+      "93b7e8aeedea8523f2daf6a7646fb97f23f2786cb3655fc208ba3f8e8db6ff5c"
+    ],
+    "provenance_sha256": "3b380d1e0aa3558d00757742d52610acef6e290ec88af37e589d3becd582a6b9"
+  },
+  "limitations": [
+    "Human identity, credentials and independence are attestations, not verified facts.",
+    "Reviewable means intake structure is complete; no sample-size or accuracy gate passes.",
+    "Archived inventory binding does not rehash media or assert current source availability.",
+    "Frozen protocol, independent contact/implement measurements and holdout opening remain separate gates.",
+    "No training, bounded update, product promotion or learning benefit is authorized."
+  ],
+  "promotion_authorized": false,
+  "review_sha256": "522531eb3601f9b4839d5e5c84fda6cf5f1533853133e94ecc7089de1b465a96",
+  "scope_sha256": "5d53885c22391c35938f65a73be1cb7443d3b0b0d40d2de2c0a4c3c97d36860d",
+  "scope_sources": 436,
+  "status": "blocked",
+  "tool_sha256": "6a69be2792c4a0560b498338c446ad327196d29fc3385e3bad2f1fe659eac286"
+}

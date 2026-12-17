@@ -2,6 +2,10 @@
 
 The software is ready to receive evidence. **Real identity/session review and independent coach labels are still missing.** The December 17 recheck found no new judgments in the three existing real packets or feedback export; issues [#2](https://github.com/SquirmyWormy275/STRATHVISION/issues/2) and [#3](https://github.com/SquirmyWormy275/STRATHVISION/issues/3) contain no new acceptance observations. Existing contact/axe references describe themselves as single-agent engineering annotations, not independent coach evidence. Keep them as opened diagnostics.
 
+## December 17 mounted-volume verification
+
+A later [completed inventory and curator handoff](experiments/Portable-Inventory-20261217.md) verified the accessible Portable copy against the archived corpus: all 438 video hashes and 436 unique sources match. The new private packet preserves all prior exposure and quarantine groups. It adds current source-availability and byte-identity evidence; no real labels, reviewed identities or physical-device observations were added. Start with that packet’s `README.md` and metadata verifier before editing its separately named provenance working copy.
+
 ## What is available locally
 
 The owner already has these private packets under `$HOME/Projects/CARNE ASADA/analysis/`. They overlap; do not sum their task counts as independent recordings.

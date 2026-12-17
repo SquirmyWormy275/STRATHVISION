@@ -22,6 +22,10 @@ The resumed review rechecked those exact packet hashes and confirmed that all 12
 
 An intake regression was found and repaired during review: deleting an unlabelled source from a prepared review could previously turn a partial package into `reviewable`. Audit now checks the full inventory by default; any subset must be explicitly supplied with `--source`, must match the review exactly, and gets an aggregate `scope_sha256`. The failing-before/fixed-after test preserves that case. Explicit subsets cannot release quarantined sources, change frozen partitions or make test labels usable. The [initial report](evaluation/research-intake-20261217/report-initial.json) is retained; rerunning the same private inputs with the fix reproduces every original count, blocker and input/review hash. The current report adds the scope fingerprint and records the revised tool hash.
 
+## Later mounted-volume check
+
+After the archived-input audit above, the owner identified the corpus on a distinct mounted Portable volume. A fresh full-file scan completed successfully on December 17. The [separate comparison and private curator handoff](Portable-Inventory-20261217.md) bind that inventory to the unchanged historical provenance and old frozen plan. This later check establishes current accessible video byte identity; it does not retroactively change the earlier offline observations or supply missing human evidence. All historical reports above are retained.
+
 ## Reproduce on the workstation
 
 Run from the repository root. The original manifests and feedback stay private at their existing paths. These commands reserve a fresh private temporary directory, so repetitions preserve previous outputs:
