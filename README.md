@@ -11,7 +11,7 @@ The engineering contribution is a complete path from video review to a versioned
 1. [Review two bundled test clips](docs/GETTING_STARTED.md) to try alignment, slow playback, looping and saved marks.
 2. [Set up and run the app](apps/strathvision/README.md), or [download a test build](docs/DISTRIBUTION.md).
 3. [Understand the architecture](docs/ARCHITECTURE.md), then follow the [learning guide](docs/wiki/Home.md).
-4. [Inventory local footage](docs/DATASETS.md), deduplicate originals and review session provenance before choosing a model.
+4. [Inventory local footage](docs/DATASETS.md), deduplicate originals, then [assemble independent identity and label evidence](docs/RESEARCH_EVIDENCE.md) before choosing a model.
 5. [Inspect results and failures](docs/RESEARCH_STATUS.md), [validation](docs/VALIDATION.md), and the [prioritized roadmap](docs/ROADMAP.md).
 
 For product context, read the [OnForm feature review and implementation comparison](docs/reviews/ONFORM_REVIEW.md): documented coaching workflows, current gaps, and proposed acceptance checks, with sources and explicit evidence limits.

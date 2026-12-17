@@ -6,6 +6,8 @@ These are prototype results, including failed experiments. The source-linked rep
 
 The [November 6 dataset workstream](experiments/Inventory-20261106.md) adds sport-agnostic read-only inventories and reviewed recording/session split guards. Follow the [dataset guide](DATASETS.md) before fitting on a new corpus. Inventory completion does not establish labels, independent sessions or model improvement.
 
+The [December 17 evidence-intake audit](experiments/Research-Intake-20261217.md) validates the existing frozen split and binds a private identity/label review template. It reports 436 quarantined sources and zero genuine feedback entries. The new intake software is tested; independent-label acceptance remains blocked.
+
 ## CARNE ASADA (Desktop-Only Research Project)
 
 CARNE ASADA is the recursive weight-space editor for the phase-conditioned Gaussian mixture + residual exemplars. It is nested inside the app ecosystem but **not required** for the athlete-facing product.
