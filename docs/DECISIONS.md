@@ -1,5 +1,9 @@
 # STRATHVISION Architectural Decisions
 
+## Research evidence intake — 2026-12-17
+
+The locked research handover permits a minimal identity/session and real-label evidence package. The dataset intake tool binds existing inventory, provenance, frozen splits and feedback bytes, records explicit human attestations and uncertainty, and publishes aggregate blockers. It does not infer identity or labels, open test footage, fit models, or authorize the next promotion gate. Missing human evidence stays blocked. Source and label review are private artifacts; public reports contain counts and hashes, not identities or source paths. Existing reviewed grouping and prior-plan safeguards remain authoritative.
+
 ## Reproducible Gurr Academy experiments
 
 [Gurr Academy experiments](experiments/Gurr-Academy.md) defines the real-footage pipeline, anonymous track schema, quality gates and limits on interpreting the published results. Research exemplars use the same prototype scoring in evaluation and inference; gaps in a pose track never count as continuous action.

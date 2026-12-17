@@ -3,11 +3,11 @@
 <!-- Machine-updated by scripts/handoff.sh. The fields between the markers are parsed; edit them by hand only if the script can't. -->
 <!-- STATE:BEGIN -->
 owner: codex
-heartbeat: 2026-12-17T15:50:48Z
+heartbeat: 2026-12-17T15:57:43Z
 branch: implementation
 phase: Footage-first review
 task: Local implementation and validation complete
-next: Use docs/VALIDATION.md to collect physical-device, assistive-technology and target-device performance evidence. The signed iPhone analysis retest and original-footage archive verification remain open under Blockers.
+next: Review the draft intake PR against implementation. Real first-gate acceptance is blocked: review session/athlete/event provenance and collect genuine independent coach labels per docs/RESEARCH_EVIDENCE.md; do not retrain or open test sources.
 owned_paths: tools/datasets docs
 active_processes: none
 <!-- STATE:END -->
@@ -94,6 +94,7 @@ The table below preserves milestone evidence from its original dates. “Done”
 ## Log
 
 <!-- newest first; scripts/handoff.sh prepends entries below this line -->
+- 2026-12-17T15:57:43Z **codex** — Locked Task 7 intake software complete: exact evidence binding, independent-label attestations and aggregate blocked report; 45 dataset tests pass → next: Review the draft intake PR against implementation. Real first-gate acceptance is blocked: review session/athlete/event provenance and collect genuine independent coach labels per docs/RESEARCH_EVIDENCE.md; do not retrain or open test sources.
 - 2026-12-17T15:50:48Z **codex** — Claimed: Locked Task 7: bind independent identity/session review and genuine labels into a fail-closed research evidence package; taking over stale handoff
 - 2026-11-30T20:14:23Z **codex** — Released: Corrected the asset pagination finding for PR #11 → next: Use docs/VALIDATION.md to collect physical-device, assistive-technology and target-device performance evidence. The signed iPhone analysis retest and original-footage archive verification remain open under Blockers.
 - 2026-11-30T20:14:22Z **codex** — Verify GitHub release assets across all result pages; 31 dataset tests pass → next: Use docs/VALIDATION.md to collect physical-device, assistive-technology and target-device performance evidence. The signed iPhone analysis retest and original-footage archive verification remain open under Blockers.

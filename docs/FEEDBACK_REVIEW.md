@@ -22,6 +22,8 @@ Open the localhost URL printed by the server. The prepared twelve-task packet co
 
 The source and fitting/evaluation group come from the packet and cannot be changed by a submitted judgment. A reviewed label records human-entered author/reviewer provenance; the tool does not verify professional credentials. Automated tests use a separate, explicitly synthetic packet and never insert their labels into the real Gurr packet.
 
+Before treating an export as independent research evidence, follow the [evidence intake](RESEARCH_EVIDENCE.md) to bind it to reviewed recording/session and athlete/event identities, coach independence and uncertainty. The [December 17 audit](experiments/Research-Intake-20261217.md) remains blocked with zero genuine judgments.
+
 ## Replay a learning experiment
 
 CARNE's **Save experiment** now includes measured Metric Vectors, phase confidence and implement dropout for each stroke, alongside its source hash. The separate replay tool binds reviewed spans uniquely to usable measured strokes. It rejects source leakage, inconsistent duplicate analyses, and overlap between base-profile references and evaluation recordings. Duplicate exports cannot inflate usable minutes.

@@ -2,6 +2,8 @@
 
 ## Local research dataset contracts
 
+`research-evidence-review/1` and `research-evidence-report/1` bind source identity review and existing `coach-feedback/1` labels to an exactly validated `footage-split/1`. The additive, research-only intake contract is specified in [RESEARCH_EVIDENCE.md](RESEARCH_EVIDENCE.md). Templates contain no attestations or judgments. A structurally reviewable report is not approval of coach credentials, real-world independence, sample sufficiency, a holdout opening, model promotion or learning benefit. The app, feedback export and split formats remain unchanged.
+
 `footage-inventory/1`, `footage-provenance/1` and `footage-split/1` are separate research artifacts, not app profile packages. Their field definitions and runnable examples are specified in [DATASETS.md](DATASETS.md). Inventories retain every observed path disposition, stable SHA-256 aliases, media metadata, source signatures, tool/mount provenance and scan failures. Only successfully hashed/probed files unchanged at final verification become sources. Outputs must be outside the input tree, and existing output directories are never overwritten.
 
 Split plans bind the exact inventory and reviewed provenance bytes by SHA-256. All reviewed recording/session, parent and upload relationships form transitive groups; a group cannot cross train/validation/test/quarantine. Missing review quarantines a group. A fresh test group requires explicitly unseen exposure for every member. Prior frozen plans prohibit reassignment and carry group relationships forward. Validation recomputes the plan against the bound inputs rather than trusting a supplied success flag. These checks do not establish unrecorded real-world independence.
