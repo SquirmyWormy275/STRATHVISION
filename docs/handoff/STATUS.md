@@ -2,13 +2,13 @@
 
 <!-- Machine-updated by scripts/handoff.sh. The fields between the markers are parsed; edit them by hand only if the script can't. -->
 <!-- STATE:BEGIN -->
-owner: codex
-heartbeat: 2026-12-17T16:52:42Z
+owner: none
+heartbeat: 2026-12-17T16:52:53Z
 branch: implementation
 phase: Footage-first review
 task: Local implementation and validation complete
-next: Publish PR 12 branch update, await hosted checks through completion and report remaining curator/independent-coach/physical-device inputs. No detector promotion or new CARNE runs.
-owned_paths: tools/datasets docs/RESEARCH_EVIDENCE.md docs/experiments/Research-Intake-20261217.md docs/handoff
+next: Observe hosted checks for PR 12 after publishing this head. Curator supplies reviewed session/identity records, independent coach supplies real labels and protocol review, device owner supplies actual acceptance observations; docs/RESEARCH_HANDOFF.md specifies each artifact.
+owned_paths: 
 active_processes: none
 <!-- STATE:END -->
 
@@ -94,6 +94,7 @@ The table below preserves milestone evidence from its original dates. “Done”
 ## Log
 
 <!-- newest first; scripts/handoff.sh prepends entries below this line -->
+- 2026-12-17T16:52:53Z **codex** — Released: PR 12 scope fix and concrete human evidence handoff complete locally; 50 dataset tests pass; real research/device gates remain externally blocked → next: Observe hosted checks for PR 12 after publishing this head. Curator supplies reviewed session/identity records, independent coach supplies real labels and protocol review, device owner supplies actual acceptance observations; docs/RESEARCH_HANDOFF.md specifies each artifact.
 - 2026-12-17T16:52:42Z **codex** — Closed silent intake-scope reduction; 50 dataset tests pass; real packets remain unlabelled and exact human gate handoff is ready → next: Publish PR 12 branch update, await hosted checks through completion and report remaining curator/independent-coach/physical-device inputs. No detector promotion or new CARNE runs.
 - 2026-12-17T16:48:24Z **codex** — Claimed: Resume PR 12: verify hosted checks, audit real evidence availability and tighten the independent-label handoff
 - 2026-12-17T15:57:43Z **codex** — Released: Task 7 reviewable artifact delivered; real audit remains blocked at 436 quarantined sources and zero labels; no product or detector promotion → next: Parent publishes reviewed draft PR against implementation and collects CI. Human evidence collection follows docs/RESEARCH_EVIDENCE.md; independent research and physical-device acceptance remain open.
