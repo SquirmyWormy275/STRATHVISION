@@ -3,11 +3,11 @@
 <!-- Machine-updated by scripts/handoff.sh. The fields between the markers are parsed; edit them by hand only if the script can't. -->
 <!-- STATE:BEGIN -->
 owner: codex
-heartbeat: 2026-12-17T16:48:24Z
+heartbeat: 2026-12-17T16:52:42Z
 branch: implementation
 phase: Footage-first review
 task: Local implementation and validation complete
-next: Parent publishes reviewed draft PR against implementation and collects CI. Human evidence collection follows docs/RESEARCH_EVIDENCE.md; independent research and physical-device acceptance remain open.
+next: Publish PR 12 branch update, await hosted checks through completion and report remaining curator/independent-coach/physical-device inputs. No detector promotion or new CARNE runs.
 owned_paths: tools/datasets docs/RESEARCH_EVIDENCE.md docs/experiments/Research-Intake-20261217.md docs/handoff
 active_processes: none
 <!-- STATE:END -->
@@ -94,6 +94,7 @@ The table below preserves milestone evidence from its original dates. “Done”
 ## Log
 
 <!-- newest first; scripts/handoff.sh prepends entries below this line -->
+- 2026-12-17T16:52:42Z **codex** — Closed silent intake-scope reduction; 50 dataset tests pass; real packets remain unlabelled and exact human gate handoff is ready → next: Publish PR 12 branch update, await hosted checks through completion and report remaining curator/independent-coach/physical-device inputs. No detector promotion or new CARNE runs.
 - 2026-12-17T16:48:24Z **codex** — Claimed: Resume PR 12: verify hosted checks, audit real evidence availability and tighten the independent-label handoff
 - 2026-12-17T15:57:43Z **codex** — Released: Task 7 reviewable artifact delivered; real audit remains blocked at 436 quarantined sources and zero labels; no product or detector promotion → next: Parent publishes reviewed draft PR against implementation and collects CI. Human evidence collection follows docs/RESEARCH_EVIDENCE.md; independent research and physical-device acceptance remain open.
 - 2026-12-17T15:57:43Z **codex** — Locked Task 7 intake software complete: exact evidence binding, independent-label attestations and aggregate blocked report; 45 dataset tests pass → next: Review the draft intake PR against implementation. Real first-gate acceptance is blocked: review session/athlete/event provenance and collect genuine independent coach labels per docs/RESEARCH_EVIDENCE.md; do not retrain or open test sources.

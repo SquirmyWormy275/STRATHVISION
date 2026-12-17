@@ -1,0 +1,40 @@
+{
+  "blockers": {
+    "no_usable_independent_labels": 1,
+    "quarantined_source_session": 436,
+    "real_evidence_not_attested": 1,
+    "sources_without_usable_independent_labels": 436,
+    "unresolved_athlete_or_event_identity": 436
+  },
+  "counts": {
+    "feedback_entries": 0,
+    "identity_reviewed_sources": 0,
+    "labelled_sessions": 0,
+    "labelled_sources": 0,
+    "source_splits": {
+      "quarantine": 436
+    },
+    "uncertain_labels": 0,
+    "usable_independent_labels": 0
+  },
+  "format": "research-evidence-report/1",
+  "inputs": {
+    "feedback_sha256": "5c651aa7de39521847816541579981fcf955937a42e65e5647689fc9d72db0bd",
+    "inventory_sha256": "8e0f15b97f9dc97562649990dbc422f2786cab72d950deb0d595fa0c6109603e",
+    "plan_sha256": "93b7e8aeedea8523f2daf6a7646fb97f23f2786cb3655fc208ba3f8e8db6ff5c",
+    "prior_plan_sha256": [],
+    "provenance_sha256": "3b380d1e0aa3558d00757742d52610acef6e290ec88af37e589d3becd582a6b9"
+  },
+  "limitations": [
+    "Human identity, credentials and independence are attestations, not verified facts.",
+    "Reviewable means intake structure is complete; no sample-size or accuracy gate passes.",
+    "Archived inventory binding does not rehash media or assert current source availability.",
+    "Frozen protocol, independent contact/implement measurements and holdout opening remain separate gates.",
+    "No training, bounded update, product promotion or learning benefit is authorized."
+  ],
+  "promotion_authorized": false,
+  "review_sha256": "a7d7c4e10c1f363e472b1b3e28d4f6eea8fae73c2f6606ce24ce5be938a39bfe",
+  "scope_sources": 436,
+  "status": "blocked",
+  "tool_sha256": "5734d1cb1b1ef759cfec50c43e981a93c05114f2c32eccbe01e0f77e32d3797d"
+}

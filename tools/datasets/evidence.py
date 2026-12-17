@@ -60,11 +60,17 @@ def load_inputs(inventory_path, provenance_path, plan_path, feedback_path, prior
                       'prior_plan_sha256': hashes[4:]}
 
 
-def template(documents, inputs, selected=()):
-    inventory, _, _, feedback = documents
+def declared_scope(inventory, selected=()):
     available = {source['sha256'] for source in inventory['sources']}
+    require(len(selected) == len(set(selected)), 'Duplicate source scope selection')
     chosen = set(selected) if selected else available
     require(chosen and chosen <= available, 'Scope must contain known inventory sources')
+    return chosen
+
+
+def template(documents, inputs, selected=()):
+    inventory, _, _, feedback = documents
+    chosen = declared_scope(inventory, selected)
     require(all(entry['clip_sha256'] in chosen for entry in feedback['entries']),
             'All supplied feedback must belong to the declared scope')
     return {'format': 'research-evidence-review/1', 'inputs': inputs,
@@ -82,13 +88,14 @@ def template(documents, inputs, selected=()):
                        for entry in feedback['entries']}}
 
 
-def audit(documents, inputs, review):
+def audit(documents, inputs, review, selected=()):
     inventory, provenance, plan, feedback = documents
     require(review.get('format') == 'research-evidence-review/1', 'Expected research-evidence-review/1')
     require(review.get('inputs') == inputs, 'Review is stale: exact evidence inputs changed')
     sources = review.get('sources')
-    require(isinstance(sources, dict) and sources and set(sources) <= set(plan['exposure']),
-            'Review scope must contain known sources')
+    chosen = declared_scope(inventory, selected)
+    require(isinstance(sources, dict) and set(sources) == chosen,
+            'Review sources must exactly match the declared scope; use --source explicitly for a subset')
     reviewers, labels = review.get('reviewers'), review.get('labels')
     require(isinstance(reviewers, dict) and isinstance(labels, dict), 'Missing reviewers or labels')
     require(set(labels) == {entry['feedback_id'] for entry in feedback['entries']},
@@ -171,6 +178,7 @@ def audit(documents, inputs, review):
     return {'format': 'research-evidence-report/1',
             'status': 'blocked' if blockers else 'reviewable',
             'inputs': inputs, 'scope_sources': len(sources),
+            'scope_sha256': hashlib.sha256('\n'.join(sorted(chosen)).encode()).hexdigest(),
             'counts': {'identity_reviewed_sources': len(identity_ok),
                        'source_splits': dict(sorted(Counter(assignments[s] for s in sources).items())),
                        'feedback_entries': len(feedback['entries']), 'usable_independent_labels': usable,
@@ -190,7 +198,8 @@ def main():
     for field in ('inventory', 'provenance', 'plan', 'feedback', 'output'):
         parser.add_argument('--' + field, required=True, type=Path)
     parser.add_argument('--prior-plan', action='append', default=[], type=Path)
-    parser.add_argument('--source', action='append', default=[])
+    parser.add_argument('--source', action='append', default=[],
+                        help='Explicit source SHA-256 scope; repeat for prepare and audit (default: full inventory)')
     parser.add_argument('--review', type=Path)
     args = parser.parse_args()
     try:
@@ -201,9 +210,8 @@ def main():
             filename, code = 'review-template.json', 0
         else:
             require(args.review is not None, 'audit requires --review')
-            require(not args.source, 'audit scope comes from the bound review, not --source')
             raw = args.review.read_bytes()
-            result = audit(documents, inputs, splits.parse_json(raw))
+            result = audit(documents, inputs, splits.parse_json(raw), args.source)
             result['review_sha256'] = hashlib.sha256(raw).hexdigest()
             result['tool_sha256'] = sha256(Path(__file__))
             filename, code = 'report.json', 0 if result['status'] == 'reviewable' else 3

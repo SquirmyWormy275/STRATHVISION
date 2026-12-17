@@ -6,24 +6,28 @@
       "packet": "pilot",
       "sha256": "2ab216dc343470f99878ab6aa9c13ce33f74256b7f6879e3e27ddda83f3e0bba",
       "tasks": 12,
-      "judgments": 0
+      "judgments": 0,
+      "local_playback_files_present": 12
     },
     {
       "packet": "pilot-ready",
       "sha256": "147c19abc8f1c19caa3ec0ed3998dfc30c7d565896cdded72bae6b810de9660e",
       "tasks": 12,
-      "judgments": 0
+      "judgments": 0,
+      "local_playback_files_present": 12
     },
     {
       "packet": "population",
       "sha256": "dcf9b63f9169a5efa7c73d1c6ae8163f47d695194ef7486f1a20c3ebabb34955",
       "tasks": 47,
-      "judgments": 0
+      "judgments": 0,
+      "local_playback_files_present": 47
     }
   ],
   "synthetic_ui_fixtures_excluded": true,
   "limitations": [
     "Pilot and pilot-ready refer to overlapping material; task counts must not be summed as independent sources.",
-    "Packet counts do not assert current media availability, human identity or independent sessions."
+    "Packet counts do not assert current media availability, human identity or independent sessions.",
+    "Playback presence uses file metadata only, not decoding or hash verification; no server/media viewer was started."
   ]
 }

@@ -133,8 +133,75 @@ class EvidenceTests(unittest.TestCase):
             self.run_audit()
         self.review['inputs'] = self.inputs
         del self.review['sources'][self.ids[0]]
-        with self.assertRaisesRegex(ValueError, 'outside declared'):
+        with self.assertRaisesRegex(ValueError, 'declared scope'):
             self.run_audit()
+
+    def test_deleting_unlabelled_source_cannot_silently_complete_intake(self):
+        self.documents[3]['entries'] = self.documents[3]['entries'][:1]
+        del self.review['labels']['fixture-1']
+        self.assertEqual(self.run_audit()['status'], 'blocked')
+        del self.review['sources'][self.ids[1]]
+        with self.assertRaisesRegex(ValueError, 'declared scope'):
+            self.run_audit()
+
+    def test_smaller_scope_requires_explicit_selection_and_is_fingerprinted(self):
+        self.documents[3]['entries'] = self.documents[3]['entries'][:1]
+        del self.review['labels']['fixture-1']
+        del self.review['sources'][self.ids[1]]
+        report = evidence.audit(self.documents, self.inputs, self.review, [self.ids[0]])
+        self.assertEqual(report['status'], 'reviewable')
+        self.assertEqual(report['scope_sources'], 1)
+        self.assertEqual(report['scope_sha256'], hashlib.sha256(self.ids[0].encode()).hexdigest())
+        with self.assertRaisesRegex(ValueError, 'declared scope'):
+            evidence.audit(self.documents, self.inputs, self.review, [self.ids[1]])
+
+    def test_unknown_or_duplicate_scope_selection_refused(self):
+        for selected in [['0' * 64], [self.ids[0], self.ids[0]]]:
+            with self.subTest(selected=selected), self.assertRaises(ValueError):
+                evidence.template(self.documents, self.inputs, selected)
+            with self.subTest(selected=selected), self.assertRaises(ValueError):
+                evidence.audit(self.documents, self.inputs, self.review, selected)
+
+    def test_explicit_subset_cannot_make_test_labels_usable(self):
+        source = self.ids[0]
+        for group in self.documents[2]['groups']:
+            if source in group['sources']:
+                group['split'] = 'test'
+        self.documents[3]['entries'] = self.documents[3]['entries'][:1]
+        self.documents[3]['entries'][0]['partition'] = 'evaluation'
+        del self.review['sources'][self.ids[1]]
+        del self.review['labels']['fixture-1']
+        report = evidence.audit(self.documents, self.inputs, self.review, [source])
+        self.assertEqual(report['status'], 'blocked')
+        self.assertEqual(report['counts']['usable_independent_labels'], 0)
+        self.assertIn('test_labels_need_separate_frozen_opening_protocol', report['blockers'])
+
+    def test_cli_selected_prepare_requires_same_audit_scope(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            documents = copy.deepcopy(self.documents)
+            documents[3]['entries'] = []
+            paths = [directory / name for name in ['inventory', 'provenance', 'plan', 'feedback']]
+            for path, doc in zip(paths, documents):
+                path.write_text(json.dumps(doc))
+            plan, _ = splits.bound_plan(paths[0], paths[1], [])
+            paths[2].write_text(json.dumps(plan))
+            arguments = [part for field, path in zip(['inventory', 'provenance', 'plan', 'feedback'], paths)
+                         for part in ['--' + field, str(path)]]
+            def run(action, name, extra):
+                return subprocess.run([sys.executable, 'tools/datasets/evidence.py', action,
+                                       *arguments, '--output', str(directory / name), *extra],
+                                      capture_output=True, text=True)
+            selected = ['--source', self.ids[0]]
+            self.assertEqual(run('prepare', 'prepared', selected).returncode, 0)
+            review = ['--review', str(directory / 'prepared/review-template.json')]
+            self.assertEqual(run('audit', 'omitted', review).returncode, 2)
+            self.assertFalse((directory / 'omitted').exists())
+            result = run('audit', 'selected', review + selected)
+            self.assertEqual(result.returncode, 3, result.stderr)
+            report = json.loads((directory / 'selected/report.json').read_text())
+            self.assertEqual(report['scope_sources'], 1)
+            self.assertEqual(report['counts']['usable_independent_labels'], 0)
 
     def test_cli_binds_inputs_refuses_overwrite_and_audits_offline(self):
         with tempfile.TemporaryDirectory() as folder:
