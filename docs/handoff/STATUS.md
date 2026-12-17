@@ -2,13 +2,13 @@
 
 <!-- Machine-updated by scripts/handoff.sh. The fields between the markers are parsed; edit them by hand only if the script can't. -->
 <!-- STATE:BEGIN -->
-owner: none
-heartbeat: 2026-12-17T16:52:53Z
+owner: codex
+heartbeat: 2026-12-17T17:47:24Z
 branch: implementation
 phase: Footage-first review
 task: Local implementation and validation complete
 next: Observe hosted checks for PR 12 after publishing this head. Curator supplies reviewed session/identity records, independent coach supplies real labels and protocol review, device owner supplies actual acceptance observations; docs/RESEARCH_HANDOFF.md specifies each artifact.
-owned_paths: 
+owned_paths: docs/experiments/Portable-Inventory-20261217.md docs/experiments/evaluation/portable-inventory-20261217 docs/RESEARCH_HANDOFF.md docs/handoff/STATUS.md
 active_processes: none
 <!-- STATE:END -->
 
@@ -94,6 +94,7 @@ The table below preserves milestone evidence from its original dates. “Done”
 ## Log
 
 <!-- newest first; scripts/handoff.sh prepends entries below this line -->
+- 2026-12-17T17:47:24Z **codex** — Claimed: Bind completed Portable inventory to preserved provenance and prepare private curator packet
 - 2026-12-17T16:52:53Z **codex** — Released: PR 12 scope fix and concrete human evidence handoff complete locally; 50 dataset tests pass; real research/device gates remain externally blocked → next: Observe hosted checks for PR 12 after publishing this head. Curator supplies reviewed session/identity records, independent coach supplies real labels and protocol review, device owner supplies actual acceptance observations; docs/RESEARCH_HANDOFF.md specifies each artifact.
 - 2026-12-17T16:52:42Z **codex** — Closed silent intake-scope reduction; 50 dataset tests pass; real packets remain unlabelled and exact human gate handoff is ready → next: Publish PR 12 branch update, await hosted checks through completion and report remaining curator/independent-coach/physical-device inputs. No detector promotion or new CARNE runs.
 - 2026-12-17T16:48:24Z **codex** — Claimed: Resume PR 12: verify hosted checks, audit real evidence availability and tighten the independent-label handoff
