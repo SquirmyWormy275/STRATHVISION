@@ -2,13 +2,13 @@
 
 <!-- Machine-updated by scripts/handoff.sh. The fields between the markers are parsed; edit them by hand only if the script can't. -->
 <!-- STATE:BEGIN -->
-owner: codex
+owner: none
 heartbeat: 2026-12-17T17:51:53Z
 branch: implementation
 phase: Footage-first review
 task: Local implementation and validation complete
-next: Push PR12 review branch, verify hosted checks for this head, and retain blocked human/device gates; docs/experiments/Portable-Inventory-20261217.md gives exact verification.
-owned_paths: docs/experiments/Portable-Inventory-20261217.md docs/experiments/evaluation/portable-inventory-20261217 docs/RESEARCH_HANDOFF.md docs/handoff/STATUS.md
+next: Monitor PR12 hosted checks after publishing this head; curator and independent coach supply real evidence before research can advance.
+owned_paths: 
 active_processes: none
 <!-- STATE:END -->
 
@@ -96,6 +96,7 @@ The table below preserves milestone evidence from its original dates. “Done”
 ## Log
 
 <!-- newest first; scripts/handoff.sh prepends entries below this line -->
+- 2026-12-17T17:51:53Z **codex** — Released: Portable inventory and private curator handoff complete; 436 quarantine and zero real labels preserved → next: Monitor PR12 hosted checks after publishing this head; curator and independent coach supply real evidence before research can advance.
 - 2026-12-17T17:51:53Z **codex** — Bound completed mounted-volume inventory to preserved lineage and prepared verified private curator handoff; all50 dataset tests pass → next: Push PR12 review branch, verify hosted checks for this head, and retain blocked human/device gates; docs/experiments/Portable-Inventory-20261217.md gives exact verification.
 - 2026-12-17T17:47:24Z **codex** — Claimed: Bind completed Portable inventory to preserved provenance and prepare private curator packet
 - 2026-12-17T16:52:53Z **codex** — Released: PR 12 scope fix and concrete human evidence handoff complete locally; 50 dataset tests pass; real research/device gates remain externally blocked → next: Observe hosted checks for PR 12 after publishing this head. Curator supplies reviewed session/identity records, independent coach supplies real labels and protocol review, device owner supplies actual acceptance observations; docs/RESEARCH_HANDOFF.md specifies each artifact.
