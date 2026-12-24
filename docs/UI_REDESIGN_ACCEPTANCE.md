@@ -1,6 +1,6 @@
 # UI redesign acceptance
 
-Record the exact source/run in [handoff](handoff/UI_REDESIGN.md). A build, widget test or concept render is not device/coaching acceptance.
+Record the exact source/run in the pull request description. A build, widget test or concept render is not device/coaching acceptance.
 
 ## Automated gates
 

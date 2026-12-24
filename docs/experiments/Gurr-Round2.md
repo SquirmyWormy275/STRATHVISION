@@ -42,7 +42,7 @@ The SSDLite prototype also matched **0/9 validation heads**. Its validation-sele
 
 The [first references](evaluation/round2/axe-reference.json) and [transfer references](evaluation/round2/axe-transfer-reference.json) contain coarse boxes from one visual reviewer. Only confidently visible axe heads are scored; uncertainty is not a negative label. Inputs use a manually chosen initial search region, eight sparse image samples per recording and a maximum image edge of 960 pixels. Training pixels use the original FFmpeg PNG conversion without HDR tone mapping. Tiny heads, blur, occlusion, limited independent positive examples and that preprocessing restrict interpretation. The browser review videos use a separate HDR-corrected conversion; they do not replace the frozen training pixels.
 
-Annotation/code commits precede fitting, and model commits precede test inference: `f6a21cc` → `1b090c4` for HOG; reserved fresh sources in `b11924d`, then model/reference/code freeze `5b236c6` for SSDLite. Opened test results were not used to tune these models. The [published detector state](evaluation/round2/axe-transfer.pt) is retained for inference reproduction. Frozen source hashes deliberately reject changed code or references.
+Annotation/code commits precede fitting, and model commits precede test inference: `f6a21cc` → `1b090c4` for HOG; reserved fresh sources in `b11924d`, then model/reference/code freeze `5b236c6` for SSDLite. Opened test results were not used to tune these models. The detector state (`axe-transfer.pt`, omitted from Git per [evaluation/README.md](evaluation/README.md)) is referenced by its frozen hash. Frozen source hashes deliberately reject changed code or references.
 
 ## Application and feedback delivery
 
