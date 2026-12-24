@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-REPO = "SquirmyWormy275/STRATHVISION"
+REPO = "akaper275/STRATHVISION"
 TAG = "original-footage-2026-11-24"
 SUFFIXES = {".mov", ".mp4", ".m4v", ".avi", ".zip"}
 MAX_ASSET_BYTES = 2 * 1024 * 1024 * 1024
