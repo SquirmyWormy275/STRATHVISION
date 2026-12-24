@@ -1,6 +1,6 @@
 # STRATHVISION visual system — footage first
 
-User-authorized implementation direction, November 7, 2026. This is a specification, not proof of device/performance acceptance. See [handoff](handoff/UI_REDESIGN.md).
+User-authorized implementation direction, November 7, 2026. This is a specification, not proof of device/performance acceptance.
 
 ## Identity
 

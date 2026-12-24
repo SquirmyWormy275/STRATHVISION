@@ -181,7 +181,7 @@ STRATHVISION should test novice completion of concrete tasks, with visible targe
 | Feedback transfer | Versioned packages and source/event-bound marks; no in-app athlete conversation or narrated-media delivery flow found | [Package exchange](../../apps/strathvision/lib/profiles/package_exchange.dart), [export](../../apps/strathvision/lib/profiles/profile_export.dart) |
 | Local analysis | Person selection, pose, metrics, profile comparisons; implement remains inferred from hands/forearms | [Architecture](../ARCHITECTURE.md), [vision stages](../../packages/analysis_engine/lib/src/vision_stages.dart) |
 | Learning and progress | Bounded research updates and style-match history exist; independent coaching improvement remains unestablished | [CARNE ASADA](../CARNE_ASADA.md), [research status](../RESEARCH_STATUS.md) |
-| Device readiness | Recorded desktop/emulator checks; final repaired iPhone build and physical-device acceptance still open in the inspected record | [Validation](../VALIDATION.md), [handoff](../handoff/STATUS.md) |
+| Device readiness | Recorded desktop/emulator checks; final repaired iPhone build and physical-device acceptance still open in the inspected record | [Validation](../VALIDATION.md) |
 
 This is a substantial functional gap. Saying “dual video, sync, slow motion, mirror” captured OnForm's best features was inadequate. It omitted the visual explanation tools, capture ergonomics, lesson delivery, and session continuity that give those playback controls much of their value.
 

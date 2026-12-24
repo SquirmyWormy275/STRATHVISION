@@ -6,4 +6,4 @@ Use a pull request against `main`; keep `implementation` available for ongoing w
 
 Tests should reproduce a meaningful failure or acceptance criterion. Do not weaken gates or count copies as independent evidence to get a green run. Research contributions need frozen source provenance, an untouched session-disjoint holdout, and reports that retain misses, false positives and no-change controls.
 
-For agent-assisted work, [AGENTS.md](AGENTS.md) documents scoped checkpoints. Status updates must never stage unrelated work; publishing comments is opt-in.
+Keep pull requests scoped and tested; avoid staging unrelated work in commits.
