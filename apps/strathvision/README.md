@@ -2,7 +2,7 @@
 
 Local-first athletic video review for Android, iOS, Windows, macOS and Linux. The primary surface is a footage filmstrip and a single/dual-video review canvas. Analysis is optional; it is not a prerequisite for playback, comparison, frame stepping or notes.
 
-The UI redesign is specified in [the visual system](../../docs/VISUAL_SYSTEM.md), [local view-state contract](../../docs/UI_REDESIGN_CONTRACT.md) and [acceptance checklist](../../docs/UI_REDESIGN_ACCEPTANCE.md). [Handoff](../../docs/handoff/UI_REDESIGN.md) records implementation evidence separately from unresolved acceptance.
+The UI redesign is specified in [the visual system](../../docs/VISUAL_SYSTEM.md), [local view-state contract](../../docs/UI_REDESIGN_CONTRACT.md) and [acceptance checklist](../../docs/UI_REDESIGN_ACCEPTANCE.md).
 
 ## Requirements
 
